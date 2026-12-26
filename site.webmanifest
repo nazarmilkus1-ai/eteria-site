@@ -1,0 +1,12 @@
+{
+  "name": "ETERIA — Minecraft-сервер",
+  "short_name": "ETERIA",
+  "description": "Vanilla+ Minecraft-сервер для Java и Bedrock. Заявка в вайтлист через Telegram-бота.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07110d",
+  "theme_color": "#08130f",
+  "icons": [
+    {"src": "assets/icon.jpg", "sizes": "180x180", "type": "image/jpeg", "purpose": "any"}
+  ]
+}
