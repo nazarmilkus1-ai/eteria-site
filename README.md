@@ -2,4 +2,11 @@
 
 Public landing page for ETERIA Minecraft server. Deployed via Render static site.
 
+Pages:
+- `index.html` — main landing (features, UGC gallery, news teasers, rules, FAQ, CTA).
+- `guide.html` — beginner guide (join flow, commands, rules, rewards, voice chat).
+- `news.html` — server news feed.
+
+Public texts never contain the server IP/ports: only the Telegram bot `@eteria_server_bot`, the public channel `@eteria_server`, the landing URL, and TikTok `@eteria.server` are referenced. Analytics hooks (`window.eteriaTrack` / `dataLayer`) are ready for Yandex.Metrika or Google Analytics once the owner adds a counter ID.
+
 Source of truth: `/home/opc/.config/opencode/eteria-landing` on the server.
