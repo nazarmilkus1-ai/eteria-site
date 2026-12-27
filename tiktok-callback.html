@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>ETERIA — подключение TikTok</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: radial-gradient(circle at 20% 10%, #143d34, #07110f 60%);
+      color: #eef8f3;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+    }
+    main {
+      width: min(680px, 100%);
+      padding: 28px;
+      border: 1px solid rgba(110, 231, 183, 0.25);
+      border-radius: 20px;
+      background: rgba(8, 24, 21, 0.86);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    }
+    h1 { margin: 0 0 12px; font-size: 1.5rem; color: #6ee7b7; }
+    p { margin: 0 0 12px; color: #cfe4dc; }
+    .box {
+      margin: 16px 0;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(110, 231, 183, 0.08);
+      border: 1px solid rgba(110, 231, 183, 0.22);
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9rem;
+    }
+    .muted { color: #93b3a8; font-size: 0.92rem; }
+    .error { border-color: rgba(244, 114, 182, 0.45); background: rgba(244, 114, 182, 0.1); }
+    a { color: #6ee7b7; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ETERIA — подключение TikTok</h1>
+    <p id="status">Проверяем ответ TikTok…</p>
+    <div id="details" class="box" hidden></div>
+    <p class="muted" id="hint" hidden></p>
+    <p class="muted">Если что-то пошло не так, вернись в терминал и запусти подключение заново.</p>
+    <p class="muted"><a href="https://eteria-site.onrender.com/">На главную ETERIA</a></p>
+  </main>
+  <script>
+    (function () {
+      var statusEl = document.getElementById('status');
+      var detailsEl = document.getElementById('details');
+      var hintEl = document.getElementById('hint');
+      var params = new URLSearchParams(window.location.search);
+      var error = params.get('error');
+      var errorDescription = params.get('error_description');
+      var code = params.get('code');
+      var state = params.get('state');
+
+      if (error) {
+        statusEl.textContent = 'TikTok не подтвердил доступ.';
+        detailsEl.classList.add('error');
+        detailsEl.textContent = error + (errorDescription ? ': ' + errorDescription : '');
+        detailsEl.hidden = false;
+        hintEl.textContent = 'Вернись в терминал и запусти connect заново.';
+        hintEl.hidden = false;
+        return;
+      }
+
+      if (code && state) {
+        statusEl.textContent = 'Готово: код TikTok получен.';
+        detailsEl.textContent = 'code: ' + code + '\nstate: ' + state;
+        detailsEl.hidden = false;
+        hintEl.textContent = 'Скопируй полный адрес этой страницы из адресной строки браузера и вставь его в терминал после команды connect (или в exchange --redirect-url). Никому не пересылай этот адрес.';
+        hintEl.hidden = false;
+        return;
+      }
+
+      statusEl.textContent = 'Здесь появится код подключения TikTok.';
+      hintEl.textContent = 'Открой ссылку, которую вывела команда connect в терминале. После подтверждения TikTok вернёт тебя на эту страницу.';
+      hintEl.hidden = false;
+    })();
+  </script>
+</body>
+</html>
