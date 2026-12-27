@@ -6,6 +6,7 @@ Pages:
 - `index.html` — main landing (features, UGC gallery, news teasers, rules, FAQ, CTA).
 - `guide.html` — beginner guide (join flow, commands, rules, rewards, voice chat).
 - `news.html` — server news feed.
+- `tiktok-callback.html` — noindex OAuth callback page for the owner's TikTok autopost connection (shows the code/state from the redirect URL; never posts data anywhere).
 
 Public texts never contain the server IP/ports: only the Telegram bot `@eteria_server_bot`, the public channel `@eteria_server`, the landing URL, and TikTok `@eteria.server` are referenced. Analytics hooks (`window.eteriaTrack` / `dataLayer`) are ready for Yandex.Metrika or Google Analytics once the owner adds a counter ID.
 
