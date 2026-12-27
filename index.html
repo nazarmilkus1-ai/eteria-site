@@ -49,6 +49,7 @@
         "logo": "https://eteria-site.onrender.com/assets/icon.jpg",
         "sameAs": [
           "https://t.me/eteria_server_bot",
+          "https://t.me/eteria_server",
           "https://www.tiktok.com/@eteria.server"
         ]
       },
@@ -100,7 +101,23 @@
             "name": "Где найти адрес сервера?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Адрес подключения, поддерживаемые версии и инструкция по входу приходят в Telegram-боте @eteria_server_bot после одобрения заявки."
+              "text": "Адрес подключения, поддерживаемые версии и инструкция по входу приходят в Telegram-боте @eteria_server_bot после одобрения заявки. Новости и анонсы публикуются в канале @eteria_server."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Как получить алмазы и попасть в TikTok или канал ETERIA?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Приглашай друзей через /invite в боте — за каждого друга, получившего вайтлист, начисляется 8 алмазов. Ещё можно присылать свои клипы и скриншоты через кнопку «Прислать клип/скрин» в боте: одобренная работа даёт 3 алмаза и может попасть в TikTok @eteria.server и канал @eteria_server."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Какие события проходят на сервере?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Каждый день по московскому времени проходят авто-события: «Утренний бонус» в 10:00 и «Вечерний бонус» в 19:00. Всем игрокам онлайн начисляются алмазы, а на спавне у НПС «Стартовый набор» можно один раз получить базовый набор новичка."
             }
           }
         ]
@@ -335,12 +352,35 @@
     .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
     .reveal.in { opacity: 1; transform: none; }
 
+    /* Channel button + UGC gallery + news */
+    .btn-channel { background: rgba(96, 165, 250, .14); border-color: rgba(96, 165, 250, .36); color: #d7e8ff; }
+    .btn-channel:hover { background: rgba(96, 165, 250, .24); }
+    .ugc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .ugc-card { padding: 18px; border-radius: 24px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+    .ugc-thumb { aspect-ratio: 4 / 5; border-radius: 18px; display: grid; place-items: center; font-size: 64px; border: 1px solid var(--line-strong); position: relative; overflow: hidden; }
+    .ugc-thumb-1 { background: radial-gradient(circle at 30% 25%, rgba(99,230,168,.36), transparent 55%), linear-gradient(160deg, #123326, #081510); }
+    .ugc-thumb-2 { background: radial-gradient(circle at 70% 20%, rgba(242,207,122,.32), transparent 55%), linear-gradient(160deg, #1a2b1d, #081510); }
+    .ugc-thumb-3 { background: radial-gradient(circle at 30% 75%, rgba(255,111,145,.28), transparent 55%), linear-gradient(160deg, #2a1a29, #081510); }
+    .ugc-thumb span { position: absolute; left: 12px; bottom: 12px; font-size: 12px; font-weight: 800; letter-spacing: .04em; padding: 5px 10px; border-radius: 999px; background: rgba(4, 14, 10, .72); border: 1px solid var(--line); color: var(--green); }
+    .ugc-card h3 { margin: 0; font-size: 19px; }
+    .ugc-card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .ugc-note { margin-top: 18px; color: var(--muted); font-size: 13.5px; }
+    .news-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .news-card { padding: 24px; border-radius: 24px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; transition: transform .25s, border-color .25s; }
+    .news-card:hover { transform: translateY(-4px); border-color: var(--line-strong); }
+    .news-card time { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .news-card h3 { margin: 0; font-size: 18px; line-height: 1.25; }
+    .news-card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .news-card .more { margin-top: auto; padding-top: 10px; color: var(--green); font-weight: 800; font-size: 14px; }
+    .news-actions { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 12px; }
+
     @media (max-width: 1000px) {
       .hero-grid { grid-template-columns: 1fr; }
       .hero-card { max-width: 620px; }
       .cards { grid-template-columns: repeat(2, 1fr); }
       .steps { grid-template-columns: repeat(3, 1fr); }
       .rules-wrap, .split { grid-template-columns: 1fr; }
+      .ugc-grid, .news-grid { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 760px) {
       .nav {
@@ -357,6 +397,7 @@
       .cards { grid-template-columns: 1fr; }
       .steps { grid-template-columns: 1fr 1fr; }
       .platforms { grid-template-columns: 1fr; }
+      .ugc-grid, .news-grid { grid-template-columns: 1fr; }
       section { padding: 48px 0; }
     }
     @media (max-width: 480px) {
@@ -373,6 +414,13 @@
       .reveal { opacity: 1; transform: none; }
     }
   </style>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    window.eteriaTrack = window.eteriaTrack || function (name, params) {
+      window.dataLayer.push(Object.assign({ event: name }, params || {}));
+    };
+  </script>
+  <!-- Аналитика: сюда можно вставить код Яндекс.Метрики или Google Analytics, когда владелец добавит счётчик. -->
 </head>
 <body>
   <a class="skip" href="#main">Перейти к содержанию</a>
@@ -386,10 +434,11 @@
       <nav class="nav" id="nav" aria-label="Разделы сайта">
         <a href="#about">О сервере</a>
         <a href="#features">Возможности</a>
-        <a href="#start">Как начать</a>
-        <a href="#referral">Приведи друга</a>
+        <a href="#start">Старт</a>
+        <a href="#ugc">Галерея</a>
+        <a href="#news">Новости</a>
         <a href="#rules">Правила</a>
-        <a href="#faq">Частые вопросы</a>
+        <a href="#faq">FAQ</a>
       </nav>
       <a class="btn btn-primary header-cta" href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener">Подать заявку</a>
       <button class="menu-toggle" type="button" id="menuToggle" aria-expanded="false" aria-controls="nav">Меню</button>
@@ -405,6 +454,7 @@
           <p class="lead">Один постоянный мир, дружелюбное комьюнити и только полезные плагины. Играй с ПК, телефона или консоли — заявка и подключение в Telegram-боте.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener">✈️ Подать заявку в боте</a>
+            <a class="btn btn-channel" href="https://t.me/eteria_server" target="_blank" rel="noopener">📣 Канал ETERIA</a>
             <a class="btn btn-tiktok" href="https://www.tiktok.com/@eteria.server?_r=1&amp;_t=ZS-9CY0tMwV7Q5" target="_blank" rel="noopener">🎵 TikTok @eteria.server</a>
           </div>
           <div class="hero-note">
@@ -548,6 +598,39 @@
       </div>
     </section>
 
+
+    <section id="ugc">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">Галерея и UGC</div>
+          <h2>Клипы и скриншоты игроков</h2>
+          <p>Лучшие моменты ETERIA попадают в TikTok и официальный канал. Пришли свой клип, кружок, гифку или скриншот через бота — место в галерее может занять твоя работа.</p>
+        </div>
+        <div class="ugc-grid">
+          <article class="ugc-card reveal">
+            <div class="ugc-thumb ugc-thumb-1" role="img" aria-label="Место для клипа игрока ETERIA">🎬<span>Клип недели</span></div>
+            <h3>Твой клип — в TikTok</h3>
+            <p>Короткое видео с сервера: стройка, приключение, смешной момент или обзор постройки. Лучшие работы выходят в TikTok @eteria.server.</p>
+          </article>
+          <article class="ugc-card reveal">
+            <div class="ugc-thumb ugc-thumb-2" role="img" aria-label="Место для скриншота из мира ETERIA">📸<span>Кадр из мира</span></div>
+            <h3>Скриншот из ETERIA</h3>
+            <p>Красивый дом, ферма, арт или закат на спавне. Присылай кадр в бота — лучшие скриншоты попадут в канал @eteria_server.</p>
+          </article>
+          <article class="ugc-card reveal">
+            <div class="ugc-thumb ugc-thumb-3" role="img" aria-label="Место для кадра с события ETERIA">🏆<span>Событие или рекорд</span></div>
+            <h3>События и достижения</h3>
+            <p>Победил в PvP по согласию, собрал огромную базу или попал в топ недели? Поделись кадром — вдохнови других игроков.</p>
+          </article>
+        </div>
+        <div class="callout reveal">
+          <p>Присылать клипы и скриншоты могут игроки в вайтлисте: «🎬 Прислать клип/скрин» в боте. Одна работа в сутки, только собственный контент. За одобренную работу — <b>+3 алмаза</b> автоматически после входа на сервер.<span>Работа проходит модерацию админов — без чужих данных, спама и запрещённого контента.</span></p>
+          <a class="btn btn-primary" href="https://t.me/eteria_server_bot?start=site_ugc" target="_blank" rel="noopener">Прислать работу в боте</a>
+        </div>
+        <p class="ugc-note reveal">Хочешь, чтобы твой ролик вышел быстрее? Поделись им в TikTok с отметкой @eteria.server или пришли ссылку через бота.</p>
+      </div>
+    </section>
+
     <section id="referral">
       <div class="wrap">
         <div class="section-head reveal">
@@ -574,7 +657,7 @@
               <li>Один мир и один вайтлист для обеих платформ.</li>
               <li>Голосовой чат для Java и Bedrock.</li>
               <li>Скины, элитры и лидерборд видны всем.</li>
-              <li>Новости и обновления — в Telegram-боте и TikTok.</li>
+              <li>Новости и обновления — в Telegram-боте, канале @eteria_server и TikTok.</li>
             </ul>
           </article>
         </div>
@@ -605,6 +688,42 @@
       </div>
     </section>
 
+
+    <section id="news">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">Новости сервера</div>
+          <h2>Что нового на ETERIA</h2>
+          <p>Коротко о свежих обновлениях. Полная лента и анонсы — в <a href="https://t.me/eteria_server" target="_blank" rel="noopener" style="color:var(--green);font-weight:800">Telegram-канале @eteria_server</a> и на странице <a href="news.html" style="color:var(--green);font-weight:800">новостей</a>.</p>
+        </div>
+        <div class="news-grid">
+          <article class="news-card reveal">
+            <time datetime="2026-12-26">26 декабря 2026</time>
+            <h3>Магазины-лотереи на сундуках и обновлённый TAB</h3>
+            <p>Любой игрок может открыть магазин из сундука с табличкой и продавать предметы за алмазы. В списке игроков появились приветствие, онлайн, пинг и время.</p>
+            <a class="more" href="news.html#news-3">Читать подробнее →</a>
+          </article>
+          <article class="news-card reveal">
+            <time datetime="2026-12-24">24 декабря 2026</time>
+            <h3>Скины, цветные элитры и безопасный спавн</h3>
+            <p>Добавили SkinsRestorer и Customizable Elytras, привязку Java и Bedrock через /tg, а также защиту от враждебных мобов в радиусе 67 блоков от спавна.</p>
+            <a class="more" href="news.html#news-2">Читать подробнее →</a>
+          </article>
+          <article class="news-card reveal">
+            <time datetime="2026-12-24">24 декабря 2026</time>
+            <h3>ETERIA открылась: как попасть на сервер</h3>
+            <p>Сервер запущен 24 декабря в 17:30 по Москве. Подай заявку в боте @eteria_server_bot, пройди короткий тест по правилам и получи гайд подключения.</p>
+            <a class="more" href="news.html#news-1">Читать подробнее →</a>
+          </article>
+        </div>
+        <div class="news-actions reveal">
+          <a class="btn btn-channel" href="https://t.me/eteria_server" target="_blank" rel="noopener">📣 Подписаться на канал</a>
+          <a class="btn btn-ghost" href="news.html">Все новости ETERIA</a>
+          <a class="btn btn-ghost" href="guide.html">Гайд: как начать играть</a>
+        </div>
+      </div>
+    </section>
+
     <section id="rules">
       <div class="wrap">
         <div class="section-head reveal">
@@ -626,7 +745,7 @@
             <div class="big">30 мин</div>
             <h3>Недельная норма игры</h3>
             <p>Норма — 30 минут в неделю. Проверить себя можно командой <code>/weekly</code> в игре.</p>
-            <p>Если не получается играть на неделе — просто предупреди администрацию через бота. За неактивность вайтлист не удаляется автоматически: ситуацию разбирают админы вручную.</p>
+            <p>Если не получается играть на неделе — напиши в боте <code>/pause 7 причина</code> или нажми «На паузу» в напоминании. За неактивность вайтлист не удаляется автоматически: ситуацию разбирают админы вручную.</p>
           </div>
         </div>
       </div>
@@ -661,11 +780,19 @@
           </details>
           <details>
             <summary>Что делать, если не получается играть каждую неделю?</summary>
-            <p>Напиши администрации через бота и предупреди заранее. Норма 30 минут в неделю — обязательная, но вайтлист не удаляется автоматически: админы рассматривают каждый случай вручную.</p>
+            <p>Напиши в боте <code>/pause 7 причина</code> (от 1 до 30 дней) или нажми кнопку «На паузу» в воскресном напоминании. Норма 30 минут в неделю — обязательная, но вайтлист не удаляется автоматически: админы рассматривают каждый случай вручную.</p>
+          </details>
+          <details>
+            <summary>Как получить алмазы и попасть в TikTok или канал?</summary>
+            <p>Приглашай друзей через <code>/invite</code> в боте: за каждого друга, получившего вайтлист, — <b>+8 алмазов</b>. Ещё можно присылать свои клипы и скриншоты кнопкой «🎬 Прислать клип/скрин» в боте: одобренная работа даёт <b>+3 алмаза</b> и может попасть в TikTok <a href="https://www.tiktok.com/@eteria.server?_r=1&amp;_t=ZS-9CY0tMwV7Q5" target="_blank" rel="noopener" style="color:var(--pink)">@eteria.server</a> и канал <a href="https://t.me/eteria_server" target="_blank" rel="noopener" style="color:var(--green)">@eteria_server</a>.</p>
+          </details>
+          <details>
+            <summary>Какие события и бонусы проходят каждый день?</summary>
+            <p>По московскому времени работают авто-события: «Утренний бонус» в 10:00 и «Вечерний бонус» в 19:00 — всем игрокам онлайн начисляются алмазы. На спавне у НПС «Стартовый набор» можно один раз получить базовый набор новичка, а у «Гид ETERIA» — открыть туториал по серверу.</p>
           </details>
           <details>
             <summary>Где найти адрес сервера и новости?</summary>
-            <p>Адрес подключения, инструкции и новости приходят в боте <a href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener" style="color:var(--green)">@eteria_server_bot</a> после одобрения заявки. Ролики и анонсы также выходят в TikTok <a href="https://www.tiktok.com/@eteria.server?_r=1&amp;_t=ZS-9CY0tMwV7Q5" target="_blank" rel="noopener" style="color:var(--pink)">@eteria.server</a>.</p>
+            <p>Адрес подключения и инструкции приходят в боте <a href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener" style="color:var(--green)">@eteria_server_bot</a> после одобрения заявки. Новости и анонсы выходят в канале <a href="https://t.me/eteria_server" target="_blank" rel="noopener" style="color:var(--green)">@eteria_server</a>, ролики — в TikTok <a href="https://www.tiktok.com/@eteria.server?_r=1&amp;_t=ZS-9CY0tMwV7Q5" target="_blank" rel="noopener" style="color:var(--pink)">@eteria.server</a>.</p>
           </details>
         </div>
       </div>
@@ -679,6 +806,7 @@
           <p>Открой Telegram-бота, подай заявку и получи адрес сервера. Если ник свободен — доступ откроется сразу после короткого теста по правилам.</p>
           <div class="final-actions">
             <a class="btn btn-primary" href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener">✈️ Подать заявку в @eteria_server_bot</a>
+            <a class="btn btn-channel" href="https://t.me/eteria_server" target="_blank" rel="noopener">📣 Канал @eteria_server</a>
             <a class="btn btn-tiktok" href="https://www.tiktok.com/@eteria.server?_r=1&amp;_t=ZS-9CY0tMwV7Q5" target="_blank" rel="noopener">🎵 Смотреть TikTok</a>
           </div>
           <p class="final-note">Адрес подключения и пароли никогда не публикуются на сайте — только в боте после одобрения заявки.</p>
@@ -697,11 +825,15 @@
         <a href="#about">О сервере</a>
         <a href="#features">Возможности</a>
         <a href="#start">Как начать</a>
+        <a href="#ugc">Галерея</a>
         <a href="#rules">Правила</a>
+        <a href="news.html">Новости</a>
+        <a href="guide.html">Гайд новичка</a>
+        <a href="https://t.me/eteria_server" target="_blank" rel="noopener">Канал @eteria_server</a>
         <a href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener">Telegram-бот</a>
         <a href="https://www.tiktok.com/@eteria.server?_r=1&amp;_t=ZS-9CY0tMwV7Q5" target="_blank" rel="noopener">TikTok</a>
       </nav>
-      <div class="footer-copy">© 2026 ETERIA. Minecraft-сервер для Java и Bedrock. Заявка и подключение — через Telegram-бота @eteria_server_bot.</div>
+      <div class="footer-copy">© 2026 ETERIA. Minecraft-сервер для Java и Bedrock. Заявка и подключение — через Telegram-бота @eteria_server_bot, новости — в канале @eteria_server. Адрес сервера не публикуется на сайте.</div>
     </div>
   </footer>
 
@@ -736,6 +868,20 @@
         }, { threshold: 0.12 });
         items.forEach(function (el) { io.observe(el); });
       }
+      document.addEventListener('click', function (e) {
+        var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!link) return;
+        var href = link.getAttribute('href') || '';
+        var target = '';
+        if (href.indexOf('t.me/eteria_server_bot') !== -1) target = 'bot';
+        else if (href.indexOf('t.me/eteria_server') !== -1) target = 'channel';
+        else if (href.indexOf('tiktok.com') !== -1) target = 'tiktok';
+        else if (href.indexOf('news.html') !== -1) target = 'news';
+        else if (href.indexOf('guide.html') !== -1) target = 'guide';
+        if (target && window.eteriaTrack) {
+          window.eteriaTrack('cta_click', { target: target, label: (link.textContent || '').trim().slice(0, 60) });
+        }
+      });
     })();
   </script>
 </body>
