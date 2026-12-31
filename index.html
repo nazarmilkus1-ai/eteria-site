@@ -61,7 +61,7 @@
             "name": "Как попасть на сервер ETERIA?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Открой Telegram-бота @eteria_server_bot, нажми «Подать заявку», заполни анкету, прочитай правила и пройди короткий тест. Если ник свободен, бот сразу добавит тебя в вайтлист и пришлёт гайд с адресом подключения."
+              "text": "Открой Telegram-бота @eteria_server_bot, нажми «📄 Подать заявку», заполни анкету, прочитай правила и пройди короткий тест. Если ник свободен, бот сразу добавит тебя в вайтлист и пришлёт гайд с адресом подключения."
             }
           },
           {
@@ -136,4 +136,753 @@
       --line-strong: rgba(142, 224, 185, .3);
       --text: #ecf7f1;
       --muted: #a9c5b8;
-      --green: #63
+      --green: #63e6a8;
+      --green-deep: #1f8f63;
+      --gold: #f2cf7a;
+      --pink: #ff6f91;
+      --radius: 22px;
+      --shadow: 0 24px 70px rgba(0, 0, 0, .45);
+      --max: 1160px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: "Manrope", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1100px 700px at 85% -10%, rgba(45, 160, 108, .22), transparent 60%),
+        radial-gradient(900px 600px at -10% 25%, rgba(242, 207, 122, .08), transparent 60%),
+        linear-gradient(180deg, #07110d 0%, #09150f 55%, #07110d 100%);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    img { max-width: 100%; height: auto; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .skip {
+      position: absolute; left: -9999px; top: 0; z-index: 100;
+      background: var(--green); color: #052015; padding: 12px 18px; border-radius: 0 0 12px 0; font-weight: 800;
+    }
+    .skip:focus { left: 0; }
+    .wrap { width: min(var(--max), 100% - 40px); margin-inline: auto; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    /* Header */
+    .site-header {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      background: rgba(7, 17, 13, .78);
+      border-bottom: 1px solid var(--line);
+    }
+    .header-inner { display: flex; align-items: center; gap: 18px; min-height: 72px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 900; letter-spacing: .14em; font-size: 18px; }
+    .brand img { width: 40px; height: 40px; border-radius: 12px; box-shadow: 0 0 0 1px var(--line-strong), 0 8px 24px rgba(99, 230, 168, .16); }
+    .brand small { display: block; font-size: 10px; letter-spacing: .12em; color: var(--muted); font-weight: 700; }
+    .nav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+    .nav a { padding: 8px 12px; border-radius: 10px; color: var(--muted); font-size: 14px; font-weight: 700; transition: color .2s, background .2s; }
+    .nav a:hover, .nav a:focus-visible { color: var(--text); background: rgba(255, 255, 255, .05); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 13px 22px; border-radius: 14px; font-weight: 800; font-size: 15px;
+      border: 1px solid transparent; cursor: pointer; transition: transform .2s, box-shadow .2s, background .2s, border-color .2s;
+      text-align: center; line-height: 1.25;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+    .btn:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    .btn-primary { background: linear-gradient(135deg, #7af0b7, #34b97d); color: #042015; box-shadow: 0 14px 34px rgba(52, 185, 125, .3); }
+    .btn-primary:hover { box-shadow: 0 18px 44px rgba(52, 185, 125, .42); }
+    .btn-ghost { background: rgba(255, 255, 255, .04); border-color: var(--line-strong); color: var(--text); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, .08); }
+    .btn-tiktok { background: rgba(255, 111, 145, .12); border-color: rgba(255, 111, 145, .32); color: #ffd5df; }
+    .btn-tiktok:hover { background: rgba(255, 111, 145, .2); }
+    .header-cta { padding: 10px 16px; font-size: 14px; }
+    .menu-toggle { display: none; margin-left: auto; background: rgba(255,255,255,.05); border: 1px solid var(--line-strong); color: var(--text); border-radius: 12px; padding: 9px 12px; cursor: pointer; font-weight: 800; }
+
+    /* Hero */
+    .hero { position: relative; padding: 76px 0 54px; }
+    .hero::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+      background-image: linear-gradient(rgba(142, 224, 185, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(142, 224, 185, .05) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: linear-gradient(180deg, rgba(0,0,0,.85), transparent 88%);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.85), transparent 88%);
+    }
+    .hero-grid { position: relative; display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px;
+      background: rgba(99, 230, 168, .09); border: 1px solid rgba(99, 230, 168, .26);
+      color: var(--green); font-size: 13px; font-weight: 800; letter-spacing: .02em;
+    }
+    .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(99, 230, 168, .16); }
+    h1 { margin: 20px 0 16px; font-size: clamp(38px, 6vw, 68px); line-height: 1.02; letter-spacing: -.035em; font-weight: 900; }
+    h1 .grad { background: linear-gradient(120deg, #8ff5c5 10%, #f2cf7a 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { margin: 0 0 26px; font-size: clamp(16px, 2vw, 19px); color: var(--muted); max-width: 58ch; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .hero-note { display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--muted); font-size: 13px; }
+    .hero-note span { display: inline-flex; align-items: center; gap: 6px; }
+    .tick { color: var(--green); font-weight: 900; }
+
+    .hero-card {
+      position: relative; padding: 26px; border-radius: 28px; border: 1px solid var(--line-strong);
+      background: linear-gradient(160deg, rgba(22, 54, 41, .88), rgba(9, 24, 18, .92));
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .hero-card::after {
+      content: ""; position: absolute; width: 260px; height: 260px; right: -90px; top: -100px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(99, 230, 168, .26), transparent 68%); pointer-events: none;
+    }
+    .hero-card-top { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; position: relative; }
+    .hero-card-top img { width: 62px; height: 62px; border-radius: 18px; box-shadow: 0 0 0 1px var(--line-strong); }
+    .hero-card-top strong { display: block; font-size: 20px; letter-spacing: .08em; }
+    .hero-card-top span { color: var(--muted); font-size: 13px; }
+    .fact-list { display: grid; gap: 10px; list-style: none; padding: 0; margin: 0 0 20px; position: relative; }
+    .fact-list li { display: flex; gap: 10px; align-items: flex-start; padding: 11px 13px; border-radius: 13px; background: rgba(255, 255, 255, .035); border: 1px solid rgba(255, 255, 255, .05); font-size: 14px; }
+    .fact-list b { color: var(--text); }
+    .fact-ico { width: 24px; flex: 0 0 24px; text-align: center; }
+    .qr-row { display: flex; align-items: center; gap: 16px; padding: 14px; border-radius: 16px; background: rgba(4, 14, 10, .55); border: 1px solid var(--line); position: relative; }
+    .qr-row img { width: 96px; height: 96px; border-radius: 10px; background: #f6f1e4; padding: 4px; }
+    .qr-row strong { display: block; font-size: 14px; margin-bottom: 2px; }
+    .qr-row span { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+
+    /* Sections */
+    section { padding: 68px 0; scroll-margin-top: 76px; }
+    .section-head { max-width: 720px; margin-bottom: 34px; }
+    .kicker { color: var(--gold); font-weight: 800; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 10px; }
+    h2 { margin: 0 0 12px; font-size: clamp(28px, 4.4vw, 44px); line-height: 1.08; letter-spacing: -.025em; font-weight: 900; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 17px; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .stat { padding: 22px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); }
+    .stat b { display: block; font-size: clamp(26px, 4vw, 40px); line-height: 1; letter-spacing: -.03em; color: var(--green); margin-bottom: 8px; }
+    .stat span { color: var(--muted); font-size: 14px; }
+
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card {
+      padding: 24px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line);
+      transition: transform .25s, border-color .25s, background .25s;
+    }
+    .card:hover { transform: translateY(-4px); border-color: var(--line-strong); background: rgba(18, 42, 32, .82); }
+    .card .ico { font-size: 28px; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 15px; background: rgba(99, 230, 168, .1); border: 1px solid rgba(99, 230, 168, .2); margin-bottom: 16px; }
+    .card h3 { margin: 0 0 8px; font-size: 19px; letter-spacing: -.01em; }
+    .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+    .card code, .inline-code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: .9em; background: rgba(4, 14, 10, .6); border: 1px solid var(--line); padding: 2px 7px; border-radius: 7px; color: #c8f7df; }
+
+    /* Steps */
+    .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; counter-reset: step; }
+    .step { position: relative; padding: 24px 18px 20px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); }
+    .step-num {
+      width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; margin-bottom: 14px;
+      background: linear-gradient(135deg, #7af0b7, #2da873); color: #042015; font-weight: 900; font-size: 17px;
+    }
+    .step h3 { margin: 0 0 7px; font-size: 16px; }
+    .step p { margin: 0; color: var(--muted); font-size: 13.5px; }
+    .callout {
+      margin-top: 22px; padding: 20px 24px; border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(99, 230, 168, .12), rgba(242, 207, 122, .07));
+      border: 1px solid rgba(99, 230, 168, .28);
+      display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: space-between;
+    }
+    .callout p { margin: 0; color: var(--text); font-size: 15px; max-width: 72ch; }
+    .callout p span { display: block; color: var(--muted); font-size: 13.5px; margin-top: 3px; }
+
+    /* Referral + platforms */
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .feature-panel { padding: 28px; border-radius: 26px; background: var(--panel); border: 1px solid var(--line); }
+    .feature-panel h3 { margin: 0 0 10px; font-size: 24px; letter-spacing: -.02em; }
+    .feature-panel p { color: var(--muted); font-size: 15px; margin: 0 0 16px; }
+    .feature-panel ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+    .feature-panel li { display: flex; gap: 9px; align-items: flex-start; font-size: 14.5px; color: #d6ebe0; }
+    .feature-panel li::before { content: "✓"; color: var(--green); font-weight: 900; }
+    .reward-badge { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; padding: 6px 12px; border-radius: 999px; background: rgba(242, 207, 122, .12); border: 1px solid rgba(242, 207, 122, .3); color: var(--gold); font-weight: 800; font-size: 13px; }
+    .platforms { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .platform { padding: 28px; border-radius: 26px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; }
+    .platform .tag { align-self: flex-start; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--green); background: rgba(99, 230, 168, .1); border: 1px solid rgba(99, 230, 168, .22); padding: 5px 10px; border-radius: 999px; margin-bottom: 14px; }
+    .platform h3 { margin: 0 0 8px; font-size: 23px; }
+    .platform p { color: var(--muted); font-size: 14.5px; margin: 0 0 14px; }
+    .platform .meta { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+
+    /* Rules */
+    .rules-wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 18px; align-items: stretch; }
+    .rules-list { padding: 28px; border-radius: 26px; background: var(--panel); border: 1px solid var(--line); }
+    .rules-list ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; counter-reset: rule; }
+    .rules-list li { counter-increment: rule; display: flex; gap: 12px; color: #d9ece2; font-size: 15px; }
+    .rules-list li::before { content: counter(rule); flex: 0 0 28px; height: 28px; display: grid; place-items: center; border-radius: 9px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); color: var(--gold); font-weight: 800; font-size: 13px; }
+    .norm-box {
+      padding: 28px; border-radius: 26px; border: 1px solid rgba(242, 207, 122, .28);
+      background: linear-gradient(150deg, rgba(242, 207, 122, .13), rgba(15, 35, 27, .82) 60%);
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .norm-box .big { font-size: clamp(42px, 6vw, 64px); line-height: 1; font-weight: 900; color: var(--gold); letter-spacing: -.04em; margin-bottom: 10px; }
+    .norm-box h3 { margin: 0 0 10px; font-size: 22px; }
+    .norm-box p { margin: 0; color: #e1ebdf; font-size: 14.5px; }
+    .norm-box p + p { margin-top: 10px; color: var(--muted); font-size: 13.5px; }
+
+    /* FAQ */
+    .faq { display: grid; gap: 10px; max-width: 880px; }
+    .faq details { border-radius: 16px; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+    .faq summary { cursor: pointer; list-style: none; padding: 18px 22px; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; font-size: 22px; color: var(--green); line-height: 1; transition: transform .2s; }
+    .faq details[open] summary::after { transform: rotate(45deg); }
+    .faq details p { margin: 0; padding: 0 22px 20px; color: var(--muted); font-size: 14.5px; }
+
+    /* Final CTA */
+    .final-cta {
+      position: relative; overflow: hidden; text-align: center; padding: 54px 26px; border-radius: 30px;
+      background: linear-gradient(150deg, rgba(27, 86, 62, .9), rgba(11, 30, 22, .96));
+      border: 1px solid rgba(99, 230, 168, .32); box-shadow: var(--shadow);
+    }
+    .final-cta::before { content: ""; position: absolute; inset: -40% -10% auto; height: 360px; background: radial-gradient(ellipse at center, rgba(99, 230, 168, .22), transparent 70%); pointer-events: none; }
+    .final-cta h2 { position: relative; margin-bottom: 12px; }
+    .final-cta p { position: relative; margin: 0 auto 24px; max-width: 60ch; color: #c6ded2; font-size: 16px; }
+    .final-actions { position: relative; display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+    .final-note { position: relative; margin-top: 16px !important; font-size: 13px !important; color: var(--muted) !important; }
+
+    footer { padding: 34px 0 44px; border-top: 1px solid var(--line); margin-top: 54px; }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; justify-content: space-between; }
+    .footer-brand { display: flex; align-items: center; gap: 12px; font-weight: 900; letter-spacing: .12em; }
+    .footer-brand img { width: 34px; height: 34px; border-radius: 10px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: 14px; }
+    .footer-links a:hover { color: var(--green); }
+    .footer-copy { width: 100%; color: #7e9b8d; font-size: 12.5px; }
+
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+
+    /* Channel button + UGC gallery + news */
+    .btn-channel { background: rgba(96, 165, 250, .14); border-color: rgba(96, 165, 250, .36); color: #d7e8ff; }
+    .btn-channel:hover { background: rgba(96, 165, 250, .24); }
+    .ugc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .ugc-card { padding: 18px; border-radius: 24px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+    .ugc-thumb { aspect-ratio: 4 / 5; border-radius: 18px; display: grid; place-items: center; font-size: 64px; border: 1px solid var(--line-strong); position: relative; overflow: hidden; }
+    .ugc-thumb-1 { background: radial-gradient(circle at 30% 25%, rgba(99,230,168,.36), transparent 55%), linear-gradient(160deg, #123326, #081510); }
+    .ugc-thumb-2 { background: radial-gradient(circle at 70% 20%, rgba(242,207,122,.32), transparent 55%), linear-gradient(160deg, #1a2b1d, #081510); }
+    .ugc-thumb-3 { background: radial-gradient(circle at 30% 75%, rgba(255,111,145,.28), transparent 55%), linear-gradient(160deg, #2a1a29, #081510); }
+    .ugc-thumb span { position: absolute; left: 12px; bottom: 12px; font-size: 12px; font-weight: 800; letter-spacing: .04em; padding: 5px 10px; border-radius: 999px; background: rgba(4, 14, 10, .72); border: 1px solid var(--line); color: var(--green); }
+    .ugc-card h3 { margin: 0; font-size: 19px; }
+    .ugc-card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .ugc-note { margin-top: 18px; color: var(--muted); font-size: 13.5px; }
+    .news-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .news-card { padding: 24px; border-radius: 24px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; transition: transform .25s, border-color .25s; }
+    .news-card:hover { transform: translateY(-4px); border-color: var(--line-strong); }
+    .news-card time { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .news-card h3 { margin: 0; font-size: 18px; line-height: 1.25; }
+    .news-card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .news-card .more { margin-top: auto; padding-top: 10px; color: var(--green); font-weight: 800; font-size: 14px; }
+    .news-actions { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 12px; }
+
+    @media (max-width: 1000px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-card { max-width: 620px; }
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .steps { grid-template-columns: repeat(3, 1fr); }
+      .rules-wrap, .split { grid-template-columns: 1fr; }
+      .ugc-grid, .news-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 760px) {
+      .nav {
+        display: none; position: absolute; top: 72px; left: 20px; right: 20px;
+        flex-direction: column; align-items: stretch; gap: 4px; padding: 12px;
+        background: #0c1d16; border: 1px solid var(--line-strong); border-radius: 18px; box-shadow: var(--shadow);
+      }
+      .nav.open { display: flex; }
+      .nav a { padding: 12px 14px; }
+      .menu-toggle { display: inline-flex; }
+      .header-cta { display: none; }
+      .hero { padding-top: 46px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .cards { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .platforms { grid-template-columns: 1fr; }
+      .ugc-grid, .news-grid { grid-template-columns: 1fr; }
+      section { padding: 48px 0; }
+    }
+    @media (max-width: 480px) {
+      .wrap { width: min(var(--max), 100% - 28px); }
+      .steps { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .stat { padding: 17px; }
+      .hero-actions .btn, .final-actions .btn { width: 100%; }
+      .qr-row { flex-direction: column; text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    window.eteriaTrack = window.eteriaTrack || function (name, params) {
+      window.dataLayer.push(Object.assign({ event: name }, params || {}));
+    };
+  </script>
+  <!-- Аналитика: сюда можно вставить код Яндекс.Метрики или Google Analytics, когда владелец добавит счётчик. -->
+</head>
+<body>
+  <a class="skip" href="#main">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="ETERIA — на главную">
+        <img src="assets/icon.jpg" alt="" width="40" height="40">
+        <span>ETERIA<small>MINECRAFT SERVER</small></span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Разделы сайта">
+        <a href="#about">О сервере</a>
+        <a href="#features">Возможности</a>
+        <a href="#start">Старт</a>
+        <a href="#ugc">Галерея</a>
+        <a href="#news">Новости</a>
+        <a href="#rules">Правила</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="btn btn-primary header-cta" href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener">📄 Подать заявку в боте</a>
+      <button class="menu-toggle" type="button" id="menuToggle" aria-expanded="false" aria-controls="nav">Меню</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow"><span class="dot" aria-hidden="true"></span> Vanilla+ • Java &amp; Bedrock • по заявке</span>
+          <h1>Уютный Minecraft-сервер <span class="grad">ETERIA</span> без вайпов</h1>
+          <p class="lead">Один постоянный мир, дружелюбное комьюнити и только полезные плагины. Играй с ПК или телефона (Java и Bedrock) — заявка и подключение в Telegram-боте.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener">📄 Подать заявку в боте</a>
+            <a class="btn btn-channel" href="https://t.me/eteria_server" target="_blank" rel="noopener">📣 Канал ETERIA</a>
+            <a class="btn btn-tiktok" href="https://www.tiktok.com/@eteria.server" target="_blank" rel="noopener">🎵 TikTok @eteria.server</a>
+          </div>
+          <div class="hero-note">
+            <span><b class="tick">✓</b> Бесплатный вход</span>
+            <span><b class="tick">✓</b> Бот сразу проверит заявку</span>
+            <span><b class="tick">✓</b> Адрес сервера — в боте</span>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Кратко о сервере">
+          <div class="hero-card-top">
+            <img src="assets/icon.jpg" alt="Логотип ETERIA" width="62" height="62">
+            <div>
+              <strong>ETERIA</strong>
+              <span>Vanilla+ для Java и Bedrock</span>
+            </div>
+          </div>
+          <ul class="fact-list">
+            <li><span class="fact-ico" aria-hidden="true">🌍</span><span><b>Один мир без вайпов</b> — всё построенное остаётся</span></li>
+            <li><span class="fact-ico" aria-hidden="true">🎙</span><span><b>Голосовой чат</b> для Java и Bedrock</span></li>
+            <li><span class="fact-ico" aria-hidden="true">🛒</span><span><b>Магазины-лотереи</b>, дома, вайстоны и торговля</span></li>
+            <li><span class="fact-ico" aria-hidden="true">🛡</span><span><b>Intave и анти-X-Ray</b>, PvP только по согласию</span></li>
+          </ul>
+          <div class="qr-row">
+            <img src="assets/qr-site.png" alt="QR-код для перехода в Telegram-бота ETERIA" width="96" height="96">
+            <div>
+              <strong>Наведи камеру на QR</strong>
+              <span>Откроется бот @eteria_server_bot — нажми «📄 Подать заявку» и заполни анкету.</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="about" style="padding-top: 20px;">
+      <div class="wrap">
+        <div class="stats reveal">
+          <div class="stat"><b>1</b><span>постоянный мир без вайпов</span></div>
+          <div class="stat"><b>50</b><span>слотов на сервере</span></div>
+          <div class="stat"><b>Java + Bedrock</b><span>общий прогресс после привязки</span></div>
+          <div class="stat"><b>3000</b><span>блоков — граница мира от центра</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">Что внутри</div>
+          <h2>Ванильная атмосфера и полезные механики</h2>
+          <p>Ничего лишнего: только то, что делает выживание удобнее и интереснее. Мир один — Верхний, без Незера и Энда, с безопасной зоной спавна.</p>
+        </div>
+        <div class="cards">
+          <article class="card reveal">
+            <div class="ico" aria-hidden="true">🏠</div>
+            <h3>Дом, точки и /tpa</h3>
+            <p>Один дом на игрока, до 10 личных точек и 3 телепорта к игрокам в день. Сброс — в 00:00 МСК.</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico" aria-hidden="true">⚰️</div>
+            <h3>Могилы и вайстоны</h3>
+            <p>После смерти вещи ждут 15 минут — успей вернуться. До 3 своих вайстонов с меню телепортов.</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico" aria-hidden="true">🧑‍🌾</div>
+            <h3>Торговля с жителями</h3>
+            <p>5 сбросов в день на игрока, один житель — раз в 10 минут, только нетронутые, с авто-рестоком.</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico" aria-hidden="true">🛒</div>
+            <h3>Магазины-лотереи</h3>
+            <p>Сундук и табличка с ценой в алмазах: покупатель получает случайную занятую ячейку. Команды — <code>/shop help</code>.</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico" aria-hidden="true">🎨</div>
+            <h3>Скины и элитры</h3>
+            <p>SkinsRestorer (<code>/skin</code>, <code>/skin url</code>) и 16 цветных элитр. Видно на Java и Bedrock.</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico" aria-hidden="true">🎙</div>
+            <h3>Голосовой чат</h3>
+            <p>Simple Voice Chat для Java и голосовой чат для Bedrock. Инструкция по подключению — в гайде бота.</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico" aria-hidden="true">🏆</div>
+            <h3>Лидерборд и NPC</h3>
+            <p>4 категории, ротация каждые 5 секунд. На спавне тебя встретят NPC-гид и полезные указатели.</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico" aria-hidden="true">🛡</div>
+            <h3>Мир и порядок</h3>
+            <p>Intave, анти-X-Ray, CoreProtect и откат инвентаря. PvP — только по обоюдному согласию.</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico" aria-hidden="true">💬</div>
+            <h3>Telegram-бот</h3>
+            <p>Заявка в вайтлист, новости, гайд, привязка аккаунтов и связь с админами — в <a href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener" style="color:var(--green);font-weight:800">@eteria_server_bot</a>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="start">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">Старт за пару минут</div>
+          <h2>Как начать играть на ETERIA</h2>
+          <p>Никаких длинных анкет и ожидания в очереди: короткая заявка, тест по правилам — и бот сразу откроет доступ, если ник свободен.</p>
+        </div>
+        <div class="steps">
+          <article class="step reveal">
+            <div class="step-num">1</div>
+            <h3>Открой бота</h3>
+            <p>Напиши <a href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener" style="color:var(--green)">@eteria_server_bot</a> и нажми «📄 Подать заявку».</p>
+          </article>
+          <article class="step reveal">
+            <div class="step-num">2</div>
+            <h3>Заполни заявку</h3>
+            <p>Выбери платформу и укажи ник Java и/или Bedrock. Второй Telegram привязывать необязательно. На каждом шаге есть «❌ Отмена».</p>
+          </article>
+          <article class="step reveal">
+            <div class="step-num">3</div>
+            <h3>Прочитай правила и пройди тест</h3>
+            <p>Два коротких вопроса по правилам. Если ник не занят, бот сразу добавит тебя в вайтлист; иначе заявку посмотрит админ.</p>
+          </article>
+          <article class="step reveal">
+            <div class="step-num">4</div>
+            <h3>Получи доступ и привяжи Minecraft</h3>
+            <p>Бот пришлёт адрес подключения, список версий и кнопку «🔗 Привязать Minecraft». Нажми её и получи код.</p>
+          </article>
+          <article class="step reveal">
+            <div class="step-num">5</div>
+            <h3>Заходи и играй</h3>
+            <p>Зайди на сервер и введи <code>/tg &lt;код&gt;</code>. Java: потом <code>/register</code> → <code>/login</code>. Bedrock: вход автоматический.</p>
+          </article>
+        </div>
+        <div class="callout reveal">
+          <p>Заявка рассматривается автоматически, если всё заполнено верно и ник не занят. Сложные случаи вручную проверяют админы — бот сообщит, если понадобится ожидание.<span>Адрес сервера не публикуется в открытом виде: он приходит только в боте после одобрения.</span></p>
+          <a class="btn btn-primary" href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener">📄 Подать заявку в боте</a>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="ugc">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">Галерея и UGC</div>
+          <h2>Клипы и скриншоты игроков</h2>
+          <p>Лучшие моменты ETERIA попадают в TikTok и официальный канал. Пришли свой клип, кружок, гифку или скриншот через бота — место в галерее может занять твоя работа.</p>
+        </div>
+        <div class="ugc-grid">
+          <article class="ugc-card reveal">
+            <div class="ugc-thumb ugc-thumb-1" role="img" aria-label="Место для клипа игрока ETERIA">🎬<span>Клип недели</span></div>
+            <h3>Твой клип — в TikTok</h3>
+            <p>Короткое видео с сервера: стройка, приключение, смешной момент или обзор постройки. Лучшие работы выходят в TikTok @eteria.server.</p>
+          </article>
+          <article class="ugc-card reveal">
+            <div class="ugc-thumb ugc-thumb-2" role="img" aria-label="Место для скриншота из мира ETERIA">📸<span>Кадр из мира</span></div>
+            <h3>Скриншот из ETERIA</h3>
+            <p>Красивый дом, ферма, арт или закат на спавне. Присылай кадр в бота — лучшие скриншоты попадут в канал @eteria_server.</p>
+          </article>
+          <article class="ugc-card reveal">
+            <div class="ugc-thumb ugc-thumb-3" role="img" aria-label="Место для кадра с события ETERIA">🏆<span>Событие или рекорд</span></div>
+            <h3>События и достижения</h3>
+            <p>Победил в PvP по согласию, собрал огромную базу или попал в топ недели? Поделись кадром — вдохнови других игроков.</p>
+          </article>
+        </div>
+        <div class="callout reveal">
+          <p>Присылать клипы и скриншоты могут игроки в вайтлисте: «🎬 Прислать клип/скрин» в боте. Одна работа в сутки, только собственный контент. За одобренную работу — <b>+3 алмаза</b> автоматически после входа на сервер.<span>Работа проходит модерацию админов — без чужих данных, спама и запрещённого контента.</span></p>
+          <a class="btn btn-primary" href="https://t.me/eteria_server_bot?start=site_ugc" target="_blank" rel="noopener">Прислать работу в боте</a>
+        </div>
+        <p class="ugc-note reveal">Хочешь, чтобы твой ролик вышел быстрее? Поделись им в TikTok с отметкой @eteria.server или пришли ссылку через бота.</p>
+      </div>
+    </section>
+
+    <section id="referral">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">Приведи друга</div>
+          <h2>Играть веселее вместе</h2>
+          <p>В боте у каждого игрока есть личная ссылка. Позови друга — когда он пройдёт заявку и получит вайтлист, ты получишь награду.</p>
+        </div>
+        <div class="split">
+          <article class="feature-panel reveal">
+            <div class="reward-badge">💎 +8 алмазов за друга</div>
+            <h3>Личная ссылка — в боте</h3>
+            <p>Открой «🤝 Пригласить друга» в меню или отправь команду <code>/invite</code>. Там же — статистика приглашённых и кнопка «Поделиться».</p>
+            <ul>
+              <li>Ссылка работает, только если ты сам в вайтлисте.</li>
+              <li>Награда начисляется, когда друг проходит заявку и получает доступ.</li>
+              <li>Алмазы приходят автоматически при входе на сервер.</li>
+              <li>Никакого спама и фейковых аккаунтов — только честные приглашения.</li>
+            </ul>
+          </article>
+          <article class="feature-panel reveal">
+            <h3>Что платформы умеют вместе</h3>
+            <p>Java и Bedrock живут в одном мире. Если ник на разных платформах отличается, привяжи аккаунты через <code>/tg</code> — прогресс станет общим.</p>
+            <ul>
+              <li>Один мир и один вайтлист для обеих платформ.</li>
+              <li>Голосовой чат для Java и Bedrock.</li>
+              <li>Скины, элитры и лидерборд видны всем.</li>
+              <li>Новости и обновления — в Telegram-боте, канале @eteria_server и TikTok.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="platforms" aria-labelledby="platforms-title">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">Платформы</div>
+          <h2 id="platforms-title">Играй с любого устройства</h2>
+          <p>Один аккаунт на Java и Bedrock — выбирай, где удобнее.</p>
+        </div>
+        <div class="platforms">
+          <article class="platform reveal">
+            <span class="tag">Java Edition</span>
+            <h3>Компьютер и ноутбук</h3>
+            <p>Поддерживаются версии 1.9–26.4.1. Заходи через официальный лаунчер или Fabric-сборку. Вход: получи код в боте → <code>/tg</code> → <code>/register</code> → <code>/login</code>.</p>
+            <div class="meta">Привязка Telegram и второго аккаунта — в боте.</div>
+          </article>
+          <article class="platform reveal">
+            <span class="tag">Bedrock Edition</span>
+            <h3>Телефон и планшет</h3>
+            <p>Поддерживаются версии 26.40–26.45, 26.50–26.52, 26.60–26.66, 26.70–26.71. Вход автоматический, без пароля.</p>
+            <div class="meta">Ник в Bedrock начинается с точки — бот добавит её сам.</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="news">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">Новости сервера</div>
+          <h2>Что нового на ETERIA</h2>
+          <p>Коротко о свежих обновлениях. Полная лента и анонсы — в <a href="https://t.me/eteria_server" target="_blank" rel="noopener" style="color:var(--green);font-weight:800">Telegram-канале @eteria_server</a> и на странице <a href="news.html" style="color:var(--green);font-weight:800">новостей</a>.</p>
+        </div>
+        <div class="news-grid">
+          <article class="news-card reveal">
+            <time datetime="2026-12-27">27 декабря 2026</time>
+            <h3>Санта-Клаус, ежедневные бонусы и стартовый набор</h3>
+            <p>В зимних лесах появился босс Санта-Клаус с тремя фазами и особым лутом. А ещё — ежедневные алмазы за онлайн, стартовый набор, награды за друзей и UGC.</p>
+            <a class="more" href="news.html#news-4">Читать подробнее →</a>
+          </article>
+          <article class="news-card reveal">
+            <time datetime="2026-12-26">26 декабря 2026</time>
+            <h3>Магазины-лотереи на сундуках и обновлённый TAB</h3>
+            <p>Любой игрок может открыть магазин из сундука с табличкой и продавать предметы за алмазы. В списке игроков появились приветствие, онлайн, пинг и время.</p>
+            <a class="more" href="news.html#news-3">Читать подробнее →</a>
+          </article>
+          <article class="news-card reveal">
+            <time datetime="2026-12-24">24 декабря 2026</time>
+            <h3>Скины, цветные элитры и безопасный спавн</h3>
+            <p>Добавили SkinsRestorer и Customizable Elytras, привязку Java и Bedrock через /tg, а также защиту от враждебных мобов в радиусе 67 блоков от спавна.</p>
+            <a class="more" href="news.html#news-2">Читать подробнее →</a>
+          </article>
+        </div>
+        <div class="news-actions reveal">
+          <a class="btn btn-channel" href="https://t.me/eteria_server" target="_blank" rel="noopener">📣 Подписаться на канал</a>
+          <a class="btn btn-ghost" href="news.html">Все новости ETERIA</a>
+          <a class="btn btn-ghost" href="guide.html">Гайд: как начать играть</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="rules">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">Правила и норма игры</div>
+          <h2>Честная игра для всех</h2>
+          <p>На ETERIA ценят уважение и спокойствие. Прочитай правила до подачи заявки — в боте будет короткий тест.</p>
+        </div>
+        <div class="rules-wrap">
+          <div class="rules-list reveal">
+            <ol>
+              <li>Никаких читов, макросов, X-Ray и использования багов.</li>
+              <li>Не воевать и не гриферить без согласия других игроков.</li>
+              <li>Уважать других игроков: без оскорблений, травли и спама.</li>
+              <li>Не обходить вайтлист и блокировки, не использовать чужие аккаунты.</li>
+              <li>Соблюдать недельную норму игры и предупреждать админов, если не получается играть.</li>
+            </ol>
+          </div>
+          <div class="norm-box reveal">
+            <div class="big">30 мин</div>
+            <h3>Недельная норма игры</h3>
+            <p>Норма — 30 минут в неделю. Проверить себя можно командой <code>/weekly</code> в игре.</p>
+            <p>Если не получается играть на неделе — напиши в боте <code>/pause 7 причина</code> или нажми «На паузу» в напоминании. За неактивность вайтлист не удаляется автоматически: ситуацию разбирают админы вручную.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker">Частые вопросы</div>
+          <h2>Что ещё стоит знать</h2>
+        </div>
+        <div class="faq reveal">
+          <details open>
+            <summary>Как попасть на сервер?</summary>
+            <p>Открой Telegram-бота <a href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener" style="color:var(--green)">@eteria_server_bot</a>, нажми «📄 Подать заявку», заполни анкету, прочитай правила и пройди короткий тест. Если ник свободен, бот сразу добавит тебя в вайтлист и пришлёт гайд с адресом подключения.</p>
+          </details>
+          <details>
+            <summary>Сервер бесплатный?</summary>
+            <p>Да, вход на ETERIA бесплатный. Нужна только заявка в вайтлист и соблюдение правил. Внутри есть игровая валюта — алмазы, магазины и награды за приглашённых друзей.</p>
+          </details>
+          <details>
+            <summary>Бывают ли вайпы мира?</summary>
+            <p>Нет. Один постоянный Верхний мир без вайпов: всё построенное остаётся. Граница мира — 3000 блоков от центра, спавн — безопасная зона. Незера и Энда нет.</p>
+          </details>
+          <details>
+            <summary>Можно ли играть с телефона или планшета?</summary>
+            <p>Да, Bedrock Edition поддерживается. Доступные версии: 26.40–26.45, 26.50–26.52, 26.60–26.66, 26.70–26.71. Вход на Bedrock автоматический, без пароля.</p>
+          </details>
+          <details>
+            <summary>А если у меня Java и Bedrock с разными никами?</summary>
+            <p>После входа на Java через <code>/tg &lt;код&gt;</code> аккаунты можно связать — прогресс станет общим. Инструкция придёт в боте после одобрения.</p>
+          </details>
+          <details>
+            <summary>Что делать, если не получается играть каждую неделю?</summary>
+            <p>Напиши в боте <code>/pause 7 причина</code> (от 1 до 30 дней) или нажми кнопку «На паузу» в воскресном напоминании. Норма 30 минут в неделю — обязательная, но вайтлист не удаляется автоматически: админы рассматривают каждый случай вручную.</p>
+          </details>
+          <details>
+            <summary>Как получить алмазы и попасть в TikTok или канал?</summary>
+            <p>Приглашай друзей через <code>/invite</code> в боте: за каждого друга, получившего вайтлист, — <b>+8 алмазов</b>. Ещё можно присылать свои клипы и скриншоты кнопкой «🎬 Прислать клип/скрин» в боте: одобренная работа даёт <b>+3 алмаза</b> и может попасть в TikTok <a href="https://www.tiktok.com/@eteria.server" target="_blank" rel="noopener" style="color:var(--pink)">@eteria.server</a> и канал <a href="https://t.me/eteria_server" target="_blank" rel="noopener" style="color:var(--green)">@eteria_server</a>.</p>
+          </details>
+          <details>
+            <summary>Какие события и бонусы проходят каждый день?</summary>
+            <p>По московскому времени работают авто-события: «Утренний бонус» в 10:00 и «Вечерний бонус» в 19:00 — всем игрокам онлайн начисляются алмазы. На спавне у НПС «Стартовый набор» можно один раз получить базовый набор новичка, а у «Гид ETERIA» — открыть туториал по серверу.</p>
+          </details>
+          <details>
+            <summary>Где найти адрес сервера и новости?</summary>
+            <p>Адрес подключения и инструкции приходят в боте <a href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener" style="color:var(--green)">@eteria_server_bot</a> после одобрения заявки. Новости и анонсы выходят в канале <a href="https://t.me/eteria_server" target="_blank" rel="noopener" style="color:var(--green)">@eteria_server</a>, ролики — в TikTok <a href="https://www.tiktok.com/@eteria.server" target="_blank" rel="noopener" style="color:var(--pink)">@eteria.server</a>.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="join" style="padding-top: 10px;">
+      <div class="wrap">
+        <div class="final-cta reveal">
+          <div class="kicker">Добро пожаловать</div>
+          <h2>Готов построить свой уголок в ETERIA?</h2>
+          <p>Открой Telegram-бота, подай заявку и получи адрес сервера. Если ник свободен — доступ откроется сразу после короткого теста по правилам.</p>
+          <div class="final-actions">
+            <a class="btn btn-primary" href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener">📄 Подать заявку в боте</a>
+            <a class="btn btn-channel" href="https://t.me/eteria_server" target="_blank" rel="noopener">📣 Канал @eteria_server</a>
+            <a class="btn btn-tiktok" href="https://www.tiktok.com/@eteria.server" target="_blank" rel="noopener">🎵 Смотреть TikTok</a>
+          </div>
+          <p class="final-note">Адрес подключения и пароли никогда не публикуются на сайте — только в боте после одобрения заявки.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <a class="footer-brand" href="#top">
+        <img src="assets/icon.jpg" alt="" width="34" height="34">
+        <span>ETERIA</span>
+      </a>
+      <nav class="footer-links" aria-label="Ссылки в подвале">
+        <a href="#about">О сервере</a>
+        <a href="#features">Возможности</a>
+        <a href="#start">Как начать</a>
+        <a href="#ugc">Галерея</a>
+        <a href="#rules">Правила</a>
+        <a href="news.html">Новости</a>
+        <a href="guide.html">Гайд новичка</a>
+        <a href="https://t.me/eteria_server" target="_blank" rel="noopener">Канал @eteria_server</a>
+        <a href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener">Telegram-бот</a>
+        <a href="https://www.tiktok.com/@eteria.server" target="_blank" rel="noopener">TikTok</a>
+      </nav>
+      <div class="footer-copy">© 2026 ETERIA. Minecraft-сервер для Java и Bedrock. Заявка и подключение — через Telegram-бота @eteria_server_bot, новости — в канале @eteria_server. Адрес сервера не публикуется на сайте.</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById('menuToggle');
+      var nav = document.getElementById('nav');
+      if (toggle && nav) {
+        toggle.addEventListener('click', function () {
+          var open = nav.classList.toggle('open');
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        nav.addEventListener('click', function (e) {
+          if (e.target.tagName === 'A') {
+            nav.classList.remove('open');
+            toggle.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var items = document.querySelectorAll('.reveal');
+      if (reduce || !('IntersectionObserver' in window)) {
+        items.forEach(function (el) { el.classList.add('in'); });
+      } else {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        items.forEach(function (el) { io.observe(el); });
+      }
+      document.addEventListener('click', function (e) {
+        var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!link) return;
+        var href = link.getAttribute('href') || '';
+        var target = '';
+        if (href.indexOf('t.me/eteria_server_bot') !== -1) target = 'bot';
+        else if (href.indexOf('t.me/eteria_server') !== -1) target = 'channel';
+        else if (href.indexOf('tiktok.com') !== -1) target = 'tiktok';
+        else if (href.indexOf('news.html') !== -1) target = 'news';
+        else if (href.indexOf('guide.html') !== -1) target = 'guide';
+        if (target && window.eteriaTrack) {
+          window.eteriaTrack('cta_click', { target: target, label: (link.textContent || '').trim().slice(0, 60) });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
