@@ -1535,11 +1535,12 @@ body.nav-open .nav { visibility: visible; opacity: 1; transform: none; }
 }
 
 /* =========================================================
-   Home landing — one block = one screen (100dvh) + screen index
-   Soft proximity snap (no mandatory, no scroll locking); dense
-   sections scroll inside their own pane so nothing is clipped.
+   Home landing — controlled full-screen deck (1 block = 1 screen)
+   JS (html.deck-ready) turns main + footer into a fixed deck and
+   steps one screen at a time; without JS the blocks still stack
+   as normal 100dvh sections in page flow. Dense sections scroll
+   inside their own pane so nothing is clipped.
    ========================================================= */
-html.snap-root { scroll-snap-type: y proximity; }
 .snap-root .snap-section {
   display: flex;
   flex-direction: column;
@@ -1548,11 +1549,55 @@ html.snap-root { scroll-snap-type: y proximity; }
   min-height: 100vh;
   min-height: 100dvh;
   padding: calc(var(--header-h) + 1px + 14px) 0 16px;
-  scroll-snap-align: start;
   scroll-margin-top: 0;
 }
-.snap-root .site-footer { scroll-snap-align: end; }
 .snap-page .site-footer { margin-top: 0; }
+
+/* Controlled deck (enabled by assets/site.js once it has wired the controls) */
+html.deck-ready { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.deck-ready body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.deck-ready .deck {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overflow: clip;
+}
+html.deck-ready .deck-track {
+  position: relative;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+html.deck-ready .snap-section {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+}
+html.deck-ready .site-footer {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  margin-top: 0;
+  padding-top: calc(var(--header-h) + 1px + 14px);
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--violet) transparent;
+}
+html.deck-ready .site-footer .wrap { margin-top: auto; margin-bottom: auto; }
+html.deck-ready .site-footer::-webkit-scrollbar { width: 6px; height: 6px; }
+html.deck-ready .site-footer::-webkit-scrollbar-track { background: transparent; }
+html.deck-ready .site-footer::-webkit-scrollbar-thumb {
+  border: 1px solid var(--bg);
+  border-radius: 99px;
+  background: linear-gradient(180deg, var(--pink) 0%, var(--violet) 50%, var(--blue) 100%);
+}
 
 .snap-page main .wrap.snap-inner,
 .snap-page .site-footer .wrap {
@@ -1802,12 +1847,8 @@ html.snap-root { scroll-snap-type: y proximity; }
 .screen-nav a:hover .sn-name, .screen-nav a:focus-visible .sn-name { opacity: 1; visibility: visible; transform: translate(0, -50%); }
 body.nav-open .screen-nav { opacity: 0; visibility: hidden; pointer-events: none; }
 
-/* Light entrance for the active screen (only when motion is allowed) */
-.anim .snap-section.is-current .snap-inner { animation: screen-in 0.5s cubic-bezier(0.22, 0.8, 0.28, 1) both; }
-@keyframes screen-in {
-  from { opacity: 0.55; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
-}
+/* Screen transitions are JS-driven (opacity + light translate/dissolve only
+   on the screen content during a step); no blur, glow or shadow is applied. */
 
 @media (min-width: 768px) {
   .snap-page main .wrap.snap-inner,
@@ -2037,12 +2078,38 @@ body.nav-open .screen-nav { opacity: 0; visibility: hidden; pointer-events: none
   .snap-page .screen-scroll { gap: 8px; }
 }
 
-/* Very short viewports (landscape phones, tiny windows): never trap content
-   behind a 3px-tall inner pane — let the block grow and page scroll normally. */
+/* Very short viewports: without JS blocks grow and the page scrolls normally;
+   inside the controlled deck one screen still equals one block, but its whole
+   content scrolls as a single pane instead of squeezing nested panes to a few
+   pixels (landscape phones, tiny windows). */
 @media (max-height: 600px) {
-  .snap-root .snap-section { height: auto; min-height: 100vh; min-height: 100dvh; }
-  .snap-page .screen-scroll { flex: none; overflow: visible; }
-  .snap-page .wrap.snap-inner { justify-content: flex-start; }
+  .snap-root:not(.deck-ready) .snap-section { height: auto; min-height: 100vh; min-height: 100dvh; }
+  .snap-root:not(.deck-ready) .screen-scroll { flex: none; overflow: visible; }
+  .snap-root:not(.deck-ready) .wrap.snap-inner { justify-content: flex-start; }
+
+  html.deck-ready .snap-page .wrap.snap-inner {
+    justify-content: flex-start;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--violet) transparent;
+  }
+  html.deck-ready .snap-page .wrap.snap-inner::-webkit-scrollbar { width: 6px; height: 6px; }
+  html.deck-ready .snap-page .wrap.snap-inner::-webkit-scrollbar-track { background: transparent; }
+  html.deck-ready .snap-page .wrap.snap-inner::-webkit-scrollbar-thumb {
+    border: 1px solid var(--bg);
+    border-radius: 99px;
+    background: linear-gradient(180deg, var(--pink) 0%, var(--violet) 50%, var(--blue) 100%);
+  }
+  html.deck-ready .snap-page .screen-scroll {
+    flex: none;
+    overflow: visible;
+    min-height: auto;
+    padding-right: 1px;
+    margin-right: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
