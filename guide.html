@@ -5,16 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Как начать играть на ETERIA — гайд для Java и Bedrock</title>
   <meta name="description" content="Пошаговый гайд по ETERIA: заявка в вайтлист через Telegram-бота, тест по правилам, обязательный Telegram-чат ETERIA, привязка Minecraft, регистрация, голосовой чат, магазины и события. Java и Bedrock.">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#060608">
   <meta name="color-scheme" content="dark">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://eteria-site.onrender.com/guide.html">
-  <link rel="icon" type="image/png" href="assets/icon.jpg">
+  <link rel="icon" type="image/jpeg" href="assets/icon.jpg">
   <link rel="apple-touch-icon" href="assets/icon.jpg">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="stylesheet" href="assets/site.css">
-  <script src="assets/background.js" defer></script>
-  <script src="assets/site.js" defer></script>
+  <link rel="stylesheet" href="assets/fonts.css?v=20270101">
+  <link rel="stylesheet" href="assets/site.css?v=20270101">
+  <script src="assets/topographic.js?v=20270101" defer></script>
+  <script src="assets/site.js?v=20270101" defer></script>
+
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ETERIA">
   <meta property="og:locale" content="ru_RU">
@@ -26,6 +28,7 @@
   <meta name="twitter:title" content="Как начать играть на ETERIA">
   <meta name="twitter:description" content="Пошаговый гайд для Java и Bedrock: от заявки в боте и вступления в чат ETERIA до первой игры.">
   <meta name="twitter:image" content="https://eteria-site.onrender.com/assets/og-preview.webp">
+
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -35,22 +38,44 @@
     "inLanguage": "ru-RU",
     "totalTime": "PT10M",
     "step": [
-      { "@type": "HowToStep", "name": "Открой Telegram-бота", "text": "Напиши боту @eteria_server_bot и нажми «📄 Подать заявку»." },
-      { "@type": "HowToStep", "name": "Заполни анкету и пройди тест", "text": "Укажи игровой ник и версию, подтверди правила и ответь на два вопроса теста." },
-      { "@type": "HowToStep", "name": "Дождись одобрения", "text": "Если ник свободен, бот одобрит заявку автоматически. Сложные случаи рассматривают админы." },
-      { "@type": "HowToStep", "name": "Вступи в Telegram-чат ETERIA", "text": "Это обязательный шаг: без участия в чате доступ к серверу закрыт. Если тебя ещё нет в чате, бот пришлёт персональную ссылку. После вступления доступ откроется автоматически." },
-      { "@type": "HowToStep", "name": "Привяжи Minecraft", "text": "После вступления в чат бот пришлёт адрес сервера. В главном меню бота нажми «🔗 Привязать Minecraft» или отправь /mc и получи код." },
-      { "@type": "HowToStep", "name": "Зарегистрируйся и играй", "text": "Java: зайди на сервер по адресу из гайда, введи /tg <код> и /register <пароль> <пароль>. Bedrock подключается автоматически." }
+      {
+        "@type": "HowToStep",
+        "name": "Подай заявку в Telegram-боте",
+        "text": "Напиши боту @eteria_server_bot и нажми «Подать заявку». Выбери платформу (Java, Bedrock или обе), укажи игровой ник, при желании привяжи второй Telegram, прочитай правила и ответь на два вопроса теста."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Дождись одобрения",
+        "text": "Если ник свободен и анкета заполнена верно, бот одобрит заявку автоматически; спорные случаи рассматривают админы. После одобрения бот пришлёт персональную ссылку в Telegram-чат ETERIA, если тебя ещё нет в чате."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Вступи в обязательный Telegram-чат ETERIA",
+        "text": "Играть на ETERIA могут только участники Telegram-чата ETERIA. Вступи по персональной ссылке из бота — после этого доступ откроется автоматически, и бот пришлёт адрес подключения, поддерживаемые версии, кнопку «Привязать Minecraft» и гайд по голосовому чату."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Привяжи Minecraft к Telegram",
+        "text": "В главном меню бота нажми «Привязать Minecraft» или отправь команду /mc и получи код. Зайди на сервер и введи /tg <код>. Java: затем /register <пароль> <пароль>, при следующих входах — /login <пароль>. Bedrock: вход автоматический, без пароля."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Освойся на спавне",
+        "text": "На спавне тебя встречают НПС «Гид ETERIA» с туториалом, «Стартовый набор» (выдаётся один раз) и «Спуск вниз» к порталу на основной мир. Команда /sethome задаёт дом, /shop help открывает памятку по магазинам."
+      }
     ]
   }
   </script>
 </head>
-<body class="has-mobile-bar">
+<body>
+  <canvas class="topo-canvas" id="topo" aria-hidden="true"></canvas>
+
   <a class="skip" href="#main">Перейти к содержанию</a>
 
   <svg class="sprite" aria-hidden="true" focusable="false">
     <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5 21 3z"/></symbol>
     <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h2l4 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 8a5 5 0 0 1 0 8"/><path d="M18 5a9 9 0 0 1 0 14"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
     <symbol id="i-gift" viewBox="0 0 24 24"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></symbol>
     <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><path d="M12 19v3"/><path d="M8 22h8"/></symbol>
@@ -59,148 +84,183 @@
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="index.html" aria-label="ETERIA — на главную">
-        <img src="assets/icon.jpg" alt="" width="40" height="40">
-        <span>ETERIA<small>MINECRAFT SERVER</small></span>
+        <span class="brand-mark"><img src="assets/icon.jpg" alt="" width="38" height="38"></span>
+        <span class="brand-text"><b>ETERIA</b><small>MINECRAFT SERVER</small></span>
       </a>
-      <nav class="nav" id="nav" aria-label="Навигация">
+      <nav class="nav" id="nav" aria-label="Разделы сайта">
         <a href="index.html">Главная</a>
+        <a href="index.html#about">О сервере</a>
+        <a href="index.html#features">Возможности</a>
         <a href="guide.html" aria-current="page">Как начать</a>
         <a href="news.html">Новости</a>
+        <a href="index.html#rules">Правила</a>
+        <a href="index.html#faq">FAQ</a>
+        <div class="nav-foot">
+          <a class="btn" href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>Подать заявку</a>
+          <div class="nav-meta">
+            <a href="news.html">Новости сервера</a>
+            <a href="https://t.me/eteria_server" target="_blank" rel="noopener">Канал @eteria_server</a>
+            <a href="https://www.tiktok.com/@eteria.server" target="_blank" rel="noopener">TikTok @eteria.server</a>
+          </div>
+        </div>
       </nav>
-      <a class="btn btn-primary header-cta" href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>Подать заявку</a>
+      <a class="btn btn-sm header-cta" href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>Подать заявку</a>
       <button class="menu-toggle" type="button" id="menuToggle" aria-expanded="false" aria-controls="nav" aria-label="Открыть меню"><span></span><span></span><span></span></button>
     </div>
     <div class="scroll-progress" aria-hidden="true"></div>
+    <div class="scroll-rail" aria-hidden="true"><span class="scroll-rail-fill"></span></div>
   </header>
+  <div class="nav-scrim" aria-hidden="true"></div>
 
   <main id="main">
-    <div class="wrap narrow">
-      <div class="page-head">
-        <div class="kicker">Гайд новичка</div>
-        <h1>Как начать играть на <span class="grad-text">ETERIA</span></h1>
-        <p class="lead">ETERIA — Vanilla+ Minecraft-сервер для Java и Bedrock. Один постоянный мир без вайпов, до 50 игроков онлайн, голосовой чат, магазины и события. Подключение — только после одобрения заявки и вступления в <span class="hl-violet">обязательный Telegram-чат ETERIA</span>: адрес сервера и версии приходят в боте.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>Подать заявку в боте</a>
-          <a class="btn btn-channel" href="https://t.me/eteria_server" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-megaphone"/></svg>Канал ETERIA</a>
-          <a class="btn btn-ghost" href="news.html">Новости</a>
-        </div>
+    <div class="wrap-narrow page-head">
+      <div class="section-tag"><span class="tag-num">01</span> Гайд новичка</div>
+      <h1>Как начать играть на <span class="grad-text">ETERIA</span></h1>
+      <p class="lead">ETERIA — Vanilla+ Minecraft-сервер для Java и Bedrock. Один постоянный мир без вайпов, 50 слотов, голосовой чат, магазины и события. Подключение — только после одобрения заявки и вступления в обязательный Telegram-чат ETERIA: адрес сервера и версии приходят в боте.</p>
+      <div class="page-actions">
+        <a class="btn" href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>Подать заявку в боте</a>
+        <a class="btn btn-quiet" href="https://t.me/eteria_server" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-megaphone"/></svg>Канал ETERIA</a>
+        <a class="btn btn-quiet" href="news.html">Новости</a>
       </div>
+    </div>
 
-      <div class="steps guide-steps">
-        <article class="step glow-card accent-red reveal">
-          <div class="step-num">1</div>
+    <div class="wrap-narrow page-body">
+      <div class="guide-steps">
+        <article class="step panel reveal">
+          <div class="step-head"><span class="step-num">1</span></div>
           <h2>Подай заявку в Telegram-боте</h2>
-          <p>Напиши боту <a href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener">@eteria_server_bot</a> и нажми «📄 Подать заявку». Дальше бот проведёт по шагам: выбери платформу (Java, Bedrock или обе), укажи игровой ник, при желании привяжи второй Telegram, прочитай правила, ответь на два вопроса теста и отправь заявку.</p>
+          <p>Напиши боту <a class="text-link" href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener">@eteria_server_bot</a> и нажми «Подать заявку». Дальше бот проведёт по шагам: выбери платформу (Java, Bedrock или обе), укажи игровой ник, при желании привяжи второй Telegram, прочитай правила и ответь на два вопроса теста.</p>
           <ul>
-            <li>На каждом шаге есть кнопка «❌ Отмена» — можно передумать и вернуться в меню.</li>
+            <li>На каждом шаге есть кнопка «Отмена» — можно передумать и вернуться в меню.</li>
             <li>Один игрок — одна заявка, без чужих ников и спама.</li>
             <li>Если ник свободен и анкета заполнена верно, бот одобрит заявку автоматически.</li>
             <li>Сложные случаи и спорные ники рассматривают админы вручную — статус заявки виден в меню бота.</li>
           </ul>
         </article>
-        <article class="step glow-card accent-violet reveal">
-          <div class="step-num">2</div>
+        <article class="step panel reveal">
+          <div class="step-head"><span class="step-num">2</span></div>
           <h2>Дождись одобрения</h2>
-          <p>Если ник свободен и анкета заполнена верно, бот одобрит заявку автоматически; сложные случаи рассматривают админы. После одобрения бот подскажет следующий обязательный шаг. Если тебя ещё нет в Telegram-чате ETERIA, он пришлёт персональную ссылку для вступления.</p>
+          <p>Если ник свободен и всё заполнено верно, бот одобрит заявку автоматически; спорные случаи рассматривают админы. После одобрения бот подскажет следующий обязательный шаг. Если тебя ещё нет в Telegram-чате ETERIA, он пришлёт персональную ссылку для вступления.</p>
         </article>
-        <article class="step glow-card accent-mix is-key reveal">
-          <div class="step-num">3</div>
+        <article class="step panel is-key reveal">
+          <div class="step-head"><span class="step-num">3</span><span class="chip">Обязательно</span></div>
           <h2>Вступи в обязательный Telegram-чат ETERIA</h2>
-          <p>Играть на ETERIA могут только участники Telegram-чата ETERIA. Вступи по персональной ссылке из бота — после этого доступ откроется автоматически, и бот пришлёт полную инструкцию: адрес подключения для Java и Bedrock, поддерживаемые версии, кнопку «🔗 Привязать Minecraft» и гайд по голосовому чату. Адрес не публикуется на сайте и в открытых каналах.</p>
+          <p>Играть на ETERIA могут только участники Telegram-чата ETERIA. Вступи по персональной ссылке из бота — после этого доступ откроется автоматически, и бот пришлёт полную инструкцию: адрес подключения для Java и Bedrock, поддерживаемые версии, кнопку «Привязать Minecraft» и гайд по голосовому чату. Адрес не публикуется на сайте и в открытых каналах.</p>
           <ul>
             <li>Пока ты не вступил в чат, привязка Minecraft и вход на сервер закрыты.</li>
             <li>Если выйдешь из чата, доступ приостановится до возвращения — после повторного вступления бот сам всё вернёт.</li>
             <li>Вопросы по вступлению можно задать админам через кнопку «Связь с админами» в боте.</li>
           </ul>
-          <span class="step-note">Обязательно</span>
         </article>
-        <article class="step glow-card accent-blue reveal">
-          <div class="step-num">4</div>
+        <article class="step panel reveal">
+          <div class="step-head"><span class="step-num">4</span></div>
           <h2>Привяжи Minecraft к Telegram</h2>
-          <p>В главном меню бота нажми «🔗 Привязать Minecraft» (кнопка также приходит в сообщении после вступления в чат) или отправь команду <code>/mc</code>. Бот выдаст код. Зайди на сервер и введи <code>/tg &lt;код&gt;</code>.</p>
+          <p>В главном меню бота нажми «Привязать Minecraft» (кнопка также приходит в сообщении после вступления в чат) или отправь команду <code>/mc</code>. Бот выдаст код. Зайди на сервер и введи <code>/tg &lt;код&gt;</code>.</p>
           <ul>
-            <li>Java: после <code>/tg</code> зарегистрируйся командой <code>/register &lt;пароль&gt; &lt;пароль&gt;</code>. Пароль — от 8 символов. При следующих входах — <code>/login &lt;пароль&gt;</code>.</li>
+            <li>Java: после <code>/tg</code> зарегистрируйся командой <code>/register &lt;пароль&gt; &lt;пароль&gt;</code> (пароль — от 8 символов). При следующих входах — <code>/login &lt;пароль&gt;</code>.</li>
             <li>Bedrock: вход на сервер автоматический, пароль не нужен; привязка нужна, чтобы связать аккаунты.</li>
             <li>Если ники на Java и Bedrock разные, после <code>/tg</code> аккаунты связываются автоматически — перезайди на сервер.</li>
           </ul>
         </article>
-        <article class="step glow-card accent-violet reveal">
-          <div class="step-num">5</div>
+        <article class="step panel reveal">
+          <div class="step-head"><span class="step-num">5</span></div>
           <h2>Освойся на спавне</h2>
-          <p>На спавне тебя встречают НПС «Гид ETERIA» с туториалом, «Стартовый набор» (одна выдача на игрока) и «Спуск вниз» к порталу на основной мир. Лидерборд показывает топ по времени, убийствам и смертям.</p>
+          <p>На спавне тебя встречают НПС «Гид ETERIA» с туториалом, «Стартовый набор» (одна выдача на игрока) и «Спуск вниз» к порталу на основной мир. Лидерборд показывает топ по четырём категориям с ротацией каждые 5 секунд.</p>
           <ul>
             <li>Нажми ПКМ по «Гид ETERIA», чтобы открыть главы обучения.</li>
-            <li>ПКМ по «Стартовый набор» — получишь хлеб, каменные инструменты и факелы один раз.</li>
+            <li>ПКМ по «Стартовый набор» — получишь 16 хлеба, каменные меч, кирку и топор, а также 16 факелов. Набор выдаётся один раз.</li>
             <li>Команда <code>/sethome</code> задаёт дом (один на игрока), <code>/shop help</code> — памятка по магазинам.</li>
           </ul>
         </article>
       </div>
 
       <div class="guide-cards">
-        <article class="card glow-card accent-red lift reveal">
+        <article class="guide-card panel reveal">
           <h3><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Основные правила</h3>
           <ul>
             <li>Без читов, макросов, X-Ray и багов — нарушение ведёт к бану.</li>
-            <li>PvP — только по обоюдному согласию. Без согласия не воевать, не гриферить.</li>
+            <li>PvP — только по обоюдному согласию. Без согласия не воевать и не гриферить.</li>
             <li>Уважай других игроков и админов.</li>
-            <li>Недельная норма — <b class="hl-red">30 минут игры</b>. Вайтлист не удаляется автоматически, спорные случаи решают админы.</li>
-            <li>Не получается играть? Напиши в боте <code>/pause 7 причина</code> — вайтлист сохранится на паузе.</li>
+            <li>Недельная норма — <strong>30 минут игры</strong>. Вайтлист не удаляется автоматически, спорные случаи решают админы.</li>
+            <li>Не получается играть? Напиши в боте <code>/pause 7 причина</code> — пауза действует от 1 до 30 дней, отменить можно командой <code>/pause cancel</code>.</li>
           </ul>
         </article>
-        <article class="card glow-card accent-violet lift reveal">
+        <article class="guide-card panel reveal">
           <h3><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg>Награды и активности</h3>
           <ul>
-            <li>Авто-события по Москве: «Утренний бонус» в 10:00 (<b class="hl-violet">+1 алмаз</b>) и «Вечерний бонус» в 19:00 (<b class="hl-violet">+2 алмаза</b>) всем онлайн.</li>
-            <li>Приглашай друзей через <code>/invite</code> в боте: за друга, получившего вайтлист, — <b class="hl-violet">+8 алмазов</b>.</li>
-            <li>Присылай клипы и скриншоты через «🎬 Прислать клип/скрин» в боте: за одобренную работу — <b class="hl-blue">+3 алмаза</b> и шанс попасть в TikTok и канал.</li>
+            <li>Авто-события по Москве: «Утренний бонус» в 10:00 (+1 алмаз) и «Вечерний бонус» в 19:00 (+2 алмаза) всем онлайн.</li>
+            <li>Приглашай друзей через <code>/invite</code> в боте: за друга, получившего вайтлист, — <strong>+8 алмазов</strong>.</li>
+            <li>Присылай клипы и скриншоты через кнопку «Прислать клип/скрин» в разделе «Другое»: одна работа в сутки, только собственный контент. За одобренную работу — <strong>+3 алмаза</strong> после входа на сервер и шанс попасть в TikTok и канал.</li>
             <li>Магазины на сундуках с табличкой: продавай предметы за алмазы без аукциона.</li>
           </ul>
         </article>
-        <article class="card glow-card accent-blue lift reveal">
+        <article class="guide-card panel reveal">
           <h3><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg>Голосовой чат</h3>
-          <p>На сервере есть голосовой чат для Java и Bedrock через Simple Voice Chat и Geyser. Ссылка и инструкция по подключению — в гайде, который бот пришлёт после одобрения заявки и вступления в чат ETERIA (раздел «Голосовой чат»).</p>
+          <p>На сервере есть голосовой чат для Java и Bedrock через Simple Voice Chat и Geyser. Ссылка и инструкция по подключению — в гайде, который бот пришлёт после одобрения заявки и вступления в обязательный Telegram-чат ETERIA (раздел «Голосовой чат»).</p>
         </article>
-        <article class="card glow-card accent-mix lift reveal">
+        <article class="guide-card panel reveal">
           <h3><svg class="icon" aria-hidden="true"><use href="#i-megaphone"/></svg>Быть на связи</h3>
-          <p>Новости и анонсы — в канале <a href="https://t.me/eteria_server" target="_blank" rel="noopener">@eteria_server</a>, клипы — в TikTok <a class="link-pink" href="https://www.tiktok.com/@eteria.server" target="_blank" rel="noopener">@eteria.server</a>. Вопросы админам — кнопка «Связь с админами» в боте.</p>
-          <p>Адрес сервера, версии и пароли не публикуются на сайте: только в боте <a href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener">@eteria_server_bot</a> после одобрения заявки и вступления в обязательный Telegram-чат ETERIA.</p>
+          <p>Новости и анонсы — в канале <a class="text-link" href="https://t.me/eteria_server" target="_blank" rel="noopener">@eteria_server</a>, клипы — в TikTok <a class="text-link" href="https://www.tiktok.com/@eteria.server" target="_blank" rel="noopener">@eteria.server</a>. Вопросы админам — кнопка «Связь с админами» в боте.</p>
+          <p>Адрес сервера, версии и пароли не публикуются на сайте: только в боте <a class="text-link" href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener">@eteria_server_bot</a> после одобрения заявки и вступления в обязательный Telegram-чат ETERIA.</p>
         </article>
       </div>
 
-      <p class="note reveal"><b>Важно:</b> если что-то не получается или не можешь играть на неделе — напиши в боте, не удаляй и не меняй ник без предупреждения. Админы помогут. Помни: доступ к серверу активен, только пока ты состоишь в обязательном Telegram-чате ETERIA.</p>
+      <p class="page-note reveal"><strong>Важно:</strong> если что-то не получается или не можешь играть на неделе — напиши в боте, не удаляй и не меняй ник без предупреждения. Админы помогут. Доступ к серверу активен, только пока ты состоишь в обязательном Telegram-чате ETERIA.</p>
 
-      <div class="cta-box glow-card accent-mix reveal">
-        <p><b>Готов начать?</b> Открой бота, подай заявку, вступи в обязательный Telegram-чат ETERIA и получи адрес сервера после одобрения.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>Подать заявку в боте</a>
-          <a class="btn btn-channel" href="https://t.me/eteria_server" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-megaphone"/></svg>Канал</a>
+      <div class="cta-box panel reveal">
+        <p><strong>Готов начать?</strong> Открой бота, подай заявку, вступи в обязательный Telegram-чат ETERIA и получи адрес сервера после одобрения.</p>
+        <div class="btn-row">
+          <a class="btn" href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>Подать заявку в боте</a>
+          <a class="btn btn-quiet" href="https://t.me/eteria_server" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-megaphone"/></svg>Канал</a>
         </div>
       </div>
     </div>
   </main>
 
   <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <a class="footer-brand" href="index.html">
-        <img src="assets/icon.jpg" alt="" width="34" height="34">
-        <span>ETERIA</span>
-      </a>
-      <nav class="footer-links" aria-label="Ссылки в подвале">
-        <a href="index.html">Главная</a>
-        <a href="index.html#start">Как начать</a>
-        <a href="index.html#rules">Правила</a>
-        <a href="news.html">Новости</a>
-        <a href="https://t.me/eteria_server" target="_blank" rel="noopener">Канал @eteria_server</a>
-        <a href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener">Telegram-бот</a>
-        <a href="https://www.tiktok.com/@eteria.server" target="_blank" rel="noopener">TikTok</a>
-      </nav>
-      <div class="footer-copy">© 2026 ETERIA. Minecraft-сервер для Java и Bedrock. Заявка, обязательный Telegram-чат и подключение — через Telegram-бота @eteria_server_bot, новости — в канале @eteria_server. Адрес сервера не публикуется на сайте.</div>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <a class="brand" href="index.html" aria-label="ETERIA — на главную">
+            <span class="brand-mark"><img src="assets/icon.jpg" alt="" width="38" height="38"></span>
+            <span class="brand-text"><b>ETERIA</b><small>MINECRAFT SERVER</small></span>
+          </a>
+          <p>Vanilla+ Minecraft-сервер для Java и Bedrock. Один постоянный мир, дружелюбное комьюнити и вход по заявке.</p>
+        </div>
+        <nav class="footer-col" aria-label="Разделы сайта">
+          <h2 class="footer-title">Разделы</h2>
+          <ul class="footer-list">
+            <li><a href="index.html">Главная</a></li>
+            <li><a href="index.html#about">О сервере</a></li>
+            <li><a href="index.html#features">Возможности</a></li>
+            <li><a href="index.html#rules">Правила</a></li>
+            <li><a href="index.html#faq">FAQ</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="Материалы ETERIA">
+          <h2 class="footer-title">Материалы</h2>
+          <ul class="footer-list">
+            <li><a href="guide.html">Гайд новичка</a></li>
+            <li><a href="news.html">Новости сервера</a></li>
+            <li><a href="index.html#referral">Приведи друга</a></li>
+            <li><a href="index.html#join">Финальный шаг</a></li>
+          </ul>
+        </nav>
+        <div class="footer-col">
+          <h2 class="footer-title">Связь</h2>
+          <ul class="footer-list footer-contact-list">
+            <li><span class="contact-label">Telegram-бот</span><a href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener">@eteria_server_bot</a></li>
+            <li><span class="contact-label">Telegram-канал</span><a href="https://t.me/eteria_server" target="_blank" rel="noopener">@eteria_server</a></li>
+            <li><span class="contact-label">TikTok</span><a href="https://www.tiktok.com/@eteria.server" target="_blank" rel="noopener">@eteria.server</a></li>
+            <li><span class="contact-label">Сайт</span><a href="https://eteria-site.onrender.com">eteria-site.onrender.com</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 ETERIA. Minecraft-сервер для Java и Bedrock.</p>
+        <p>Адрес подключения и пароли не публикуются на сайте: их присылает бот @eteria_server_bot после одобрения заявки и вступления в обязательный Telegram-чат ETERIA.</p>
+      </div>
     </div>
   </footer>
-
-  <div class="mobile-bar" aria-label="Быстрые действия">
-    <a class="btn btn-primary" href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>Подать заявку</a>
-    <a class="btn btn-ghost" href="https://t.me/eteria_server" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-megaphone"/></svg>Канал</a>
-  </div>
 </body>
 </html>

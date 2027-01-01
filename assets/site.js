@@ -1,57 +1,97 @@
-/* ETERIA — shared UI behaviour: mobile nav, scroll progress, reveal, mobile CTA bar, news TOC, analytics hooks. */
+/* ETERIA — shared interface behaviour.
+   Mobile / tablet navigation drawer, scroll progress, reveal-on-scroll,
+   news table of contents, desktop gradient crosshair, glass fallback and
+   analytics hooks. */
 (function () {
   'use strict';
 
   var doc = document;
   var root = doc.documentElement;
-  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var body = doc.body;
+  var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reduce = !!(motionQuery && motionQuery.matches);
+  var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  var lowPower = !!(conn && conn.saveData) || (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory < 2);
 
-  /* Mobile navigation */
+  /* Glass fallback: the header is the only blurred surface on the site. */
+  if (reduce || lowPower) root.classList.add('no-glass');
+  if (motionQuery) {
+    var onMotionPreference = function () {
+      reduce = motionQuery.matches;
+      root.classList.toggle('no-glass', reduce || lowPower);
+    };
+    if (motionQuery.addEventListener) motionQuery.addEventListener('change', onMotionPreference);
+    else if (motionQuery.addListener) motionQuery.addListener(onMotionPreference);
+  }
+
+  /* ---------- Navigation drawer (mobile + tablet) ---------- */
   var toggle = doc.getElementById('menuToggle');
   var nav = doc.getElementById('nav');
-  if (toggle && nav) {
-    var setNav = function (open) {
-      nav.classList.toggle('open', open);
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      toggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
-    };
-    toggle.addEventListener('click', function (e) {
-      e.stopPropagation();
-      setNav(!nav.classList.contains('open'));
-    });
-    nav.addEventListener('click', function (e) {
-      if (e.target && e.target.closest && e.target.closest('a')) setNav(false);
-    });
-    doc.addEventListener('click', function (e) {
-      if (nav.classList.contains('open') && !nav.contains(e.target) && !toggle.contains(e.target)) setNav(false);
-    });
-    doc.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && nav.classList.contains('open')) { setNav(false); toggle.focus(); }
-    });
+  var scrim = doc.querySelector('.nav-scrim');
+  var desktopQuery = window.matchMedia ? window.matchMedia('(min-width: 1200px)') : null;
+
+  function setNav(open, returnFocus) {
+    if (!toggle || !nav) return;
+    body.classList.toggle('nav-open', open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+    if (scrim) scrim.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (!open && returnFocus) toggle.focus();
   }
 
-  /* Scroll progress hairline in header */
-  var bar = doc.querySelector('.scroll-progress');
-  if (bar) {
-    var ticking = false;
-    var updateBar = function () {
-      ticking = false;
-      var h = root.scrollHeight - window.innerHeight;
-      var p = h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)) : 0;
-      bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+  if (toggle && nav) {
+    toggle.addEventListener('click', function () {
+      setNav(!body.classList.contains('nav-open'), false);
+    });
+    nav.addEventListener('click', function (event) {
+      var link = event.target && event.target.closest ? event.target.closest('a') : null;
+      if (link) setNav(false, false);
+    });
+    if (scrim) scrim.addEventListener('click', function () { setNav(false, true); });
+    doc.addEventListener('keydown', function (event) {
+      if (!body.classList.contains('nav-open')) return;
+      if (event.key === 'Escape') { setNav(false, true); return; }
+      if (event.key !== 'Tab') return;
+      var focusable = [toggle].concat(Array.prototype.slice.call(
+        nav.querySelectorAll('a[href], button:not([disabled])')
+      )).filter(function (el) { return el.offsetParent !== null; });
+      if (!focusable.length) return;
+      var first = focusable[0];
+      var last = focusable[focusable.length - 1];
+      if (event.shiftKey && doc.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && doc.activeElement === last) { event.preventDefault(); first.focus(); }
+    });
+    if (desktopQuery) {
+      var onDesktop = function () { if (desktopQuery.matches) setNav(false, false); };
+      if (desktopQuery.addEventListener) desktopQuery.addEventListener('change', onDesktop);
+      else if (desktopQuery.addListener) desktopQuery.addListener(onDesktop);
+    }
+  }
+
+  /* ---------- Scroll progress (header hairline + desktop rail) ---------- */
+  var progressBar = doc.querySelector('.scroll-progress');
+  var railFill = doc.querySelector('.scroll-rail-fill');
+  if (progressBar || railFill) {
+    var progressTick = false;
+    var updateProgress = function () {
+      progressTick = false;
+      var max = root.scrollHeight - window.innerHeight;
+      var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      if (progressBar) progressBar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+      if (railFill) railFill.style.transform = 'scaleY(' + p.toFixed(4) + ')';
     };
     window.addEventListener('scroll', function () {
-      if (!ticking) { ticking = true; window.requestAnimationFrame(updateBar); }
+      if (!progressTick) { progressTick = true; window.requestAnimationFrame(updateProgress); }
     }, { passive: true });
-    window.addEventListener('resize', updateBar, { passive: true });
-    updateBar();
+    window.addEventListener('resize', updateProgress, { passive: true });
+    updateProgress();
   }
 
-  /* Reveal on scroll — content stays visible if JS or IntersectionObserver is unavailable */
-  var items = doc.querySelectorAll('.reveal');
-  if (items.length) {
+  /* ---------- Reveal on scroll (content stays visible without JS) ---------- */
+  var revealItems = doc.querySelectorAll('.reveal');
+  if (revealItems.length) {
     if (reduce || !('IntersectionObserver' in window)) {
-      Array.prototype.forEach.call(items, function (el) { el.classList.add('in'); });
+      Array.prototype.forEach.call(revealItems, function (el) { el.classList.add('in'); });
     } else {
       root.classList.add('anim');
       var io = new IntersectionObserver(function (entries) {
@@ -61,46 +101,35 @@
             io.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.1, rootMargin: '0px 0px -4% 0px' });
-      Array.prototype.forEach.call(items, function (el) { io.observe(el); });
+      }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
+      Array.prototype.forEach.call(revealItems, function (el, i) {
+        el.style.setProperty('--reveal-delay', (Math.min(i % 4, 3) * 55) + 'ms');
+        io.observe(el);
+      });
     }
   }
 
-  /* Hide the mobile CTA bar when the final CTA / footer is already on screen */
-  var mobileBar = doc.querySelector('.mobile-bar');
-  if (mobileBar && 'IntersectionObserver' in window) {
-    var targets = doc.querySelectorAll('.final-cta, .cta-box, .site-footer');
-    var visible = [];
-    var barObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        var i = visible.indexOf(entry.target);
-        if (entry.isIntersecting) { if (i === -1) visible.push(entry.target); }
-        else if (i !== -1) visible.splice(i, 1);
-      });
-      mobileBar.classList.toggle('is-hidden', visible.length > 0);
-    }, { threshold: 0.18 });
-    Array.prototype.forEach.call(targets, function (el) { barObserver.observe(el); });
-  }
-
-  /* Highlight the current news item in the table of contents */
+  /* ---------- News table of contents ---------- */
   var tocLinks = doc.querySelectorAll('.news-toc a[href^="#news-"]');
   if (tocLinks.length) {
-    var entries = [];
+    var tocEntries = [];
     Array.prototype.forEach.call(tocLinks, function (link) {
-      var el = doc.getElementById(link.getAttribute('href').slice(1));
-      if (el) entries.push({ link: link, el: el });
+      var target = doc.getElementById(link.getAttribute('href').slice(1));
+      if (target) tocEntries.push({ link: link, el: target });
     });
-    if (entries.length) {
+    if (tocEntries.length) {
       var tocTick = false;
       var updateToc = function () {
         tocTick = false;
-        var current = entries[0];
-        var line = 140;
-        entries.forEach(function (entry) {
-          if (entry.el.getBoundingClientRect().top <= line) current = entry;
+        var current = tocEntries[0];
+        tocEntries.forEach(function (entry) {
+          if (entry.el.getBoundingClientRect().top <= 150) current = entry;
         });
-        entries.forEach(function (entry) {
-          entry.link.classList.toggle('is-active', entry === current);
+        tocEntries.forEach(function (entry) {
+          var active = entry === current;
+          entry.link.classList.toggle('is-active', active);
+          if (active) entry.link.setAttribute('aria-current', 'location');
+          else entry.link.removeAttribute('aria-current');
         });
       };
       window.addEventListener('scroll', function () {
@@ -111,15 +140,66 @@
     }
   }
 
-  /* Outbound / CTA click tracking hook (Yandex.Metrika / GA can subscribe later) */
+  /* ---------- Desktop-only gradient line cursor ---------- */
+  var finePointer = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)').matches : false;
+  if (finePointer && !reduce) {
+    var cursor = doc.createElement('div');
+    cursor.className = 'cursor';
+    cursor.setAttribute('aria-hidden', 'true');
+    cursor.innerHTML = '<span class="cursor-x"></span><span class="cursor-y"></span>';
+    body.appendChild(cursor);
+    root.classList.add('has-cursor');
+
+    var cursorX = 0, cursorY = 0, cursorTick = false, cursorSeen = false;
+    var paintCursor = function () {
+      cursorTick = false;
+      cursor.style.transform = 'translate3d(' + cursorX + 'px,' + cursorY + 'px,0)';
+    };
+    doc.addEventListener('pointermove', function (event) {
+      if (event.pointerType && event.pointerType !== 'mouse') return;
+      cursorX = event.clientX;
+      cursorY = event.clientY;
+      if (!cursorSeen) {
+        cursorSeen = true;
+        cursor.classList.add('is-visible');
+      }
+      var interactive = event.target && event.target.closest ? event.target.closest('a, button, summary, [role="button"]') : null;
+      cursor.classList.toggle('is-link', !!interactive);
+      if (!cursorTick) { cursorTick = true; window.requestAnimationFrame(paintCursor); }
+    }, { passive: true });
+    var hideCursor = function () { cursor.classList.remove('is-visible'); cursorSeen = false; };
+    doc.addEventListener('mouseleave', hideCursor);
+    window.addEventListener('blur', hideCursor);
+    doc.addEventListener('visibilitychange', function () { if (doc.hidden) hideCursor(); });
+    doc.addEventListener('pointerdown', function (event) {
+      if (event.pointerType && event.pointerType !== 'mouse') return;
+      cursor.classList.add('is-down');
+    }, { passive: true });
+    doc.addEventListener('pointerup', function () { cursor.classList.remove('is-down'); }, { passive: true });
+    var onPointerPreference = function () {
+      var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      root.classList.toggle('has-cursor', fine && !reduce);
+      cursor.classList.toggle('is-visible', fine && !reduce && cursorSeen);
+    };
+    if (motionQuery) {
+      if (motionQuery.addEventListener) motionQuery.addEventListener('change', onPointerPreference);
+      else if (motionQuery.addListener) motionQuery.addListener(onPointerPreference);
+    }
+  }
+
+  /* ---------- Outbound / CTA tracking hook (Metrika / GA can subscribe later) ---------- */
   window.dataLayer = window.dataLayer || [];
   window.eteriaTrack = window.eteriaTrack || function (name, params) {
     var payload = { event: name };
-    if (params) for (var key in params) if (Object.prototype.hasOwnProperty.call(params, key)) payload[key] = params[key];
+    if (params) {
+      for (var key in params) {
+        if (Object.prototype.hasOwnProperty.call(params, key)) payload[key] = params[key];
+      }
+    }
     window.dataLayer.push(payload);
   };
-  doc.addEventListener('click', function (e) {
-    var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+  doc.addEventListener('click', function (event) {
+    var link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
     if (!link) return;
     var href = link.getAttribute('href') || '';
     var target = '';
@@ -128,8 +208,11 @@
     else if (href.indexOf('tiktok.com') !== -1) target = 'tiktok';
     else if (href.indexOf('news.html') !== -1) target = 'news';
     else if (href.indexOf('guide.html') !== -1) target = 'guide';
-    if (target && window.eteriaTrack) {
-      window.eteriaTrack('cta_click', { target: target, label: (link.textContent || '').trim().slice(0, 60) });
+    if (target) {
+      window.eteriaTrack('cta_click', {
+        target: target,
+        label: (link.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60)
+      });
     }
   });
 })();

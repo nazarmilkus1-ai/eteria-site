@@ -4,8 +4,8 @@
   "description": "Vanilla+ Minecraft-сервер для Java и Bedrock. Заявка в вайтлист через Telegram-бота, доступ после вступления в обязательный Telegram-чат.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#060608",
+  "theme_color": "#060608",
   "icons": [
     {"src": "assets/icon.jpg", "sizes": "180x180", "type": "image/jpeg", "purpose": "any"}
   ]
