@@ -41,7 +41,7 @@ UI copy uses plain Cyrillic labels for bot buttons (for example «Подать �
 
 - Keep canonical/OG/Twitter meta, `theme-color` `#060608`, `site.webmanifest` (`#060608` background/theme), JSON-LD (`FAQPage` on the landing + `HowTo` on the guide + `CollectionPage` on news), `sitemap.xml`, `robots.txt`, `_headers`, and the noindex `tiktok-callback.html` intact.
 - FAQ visible `<details>` text on `index.html` must match the `FAQPage` JSON-LD questions and answers 1:1 (HTML entities like `&lt;` decode to the plain characters used in JSON).
-- `_headers` caches `/assets/*` for one hour so style/script updates reach visitors quickly; style/script links use a `?v=20270101` query and the query should be bumped when those assets change.
+- Style/script links use a `?v=20270101` query so updates bypass browser and CDN caches; bump the query when those assets change. Render does not read Netlify-style `_headers` files (custom headers and caching rules are set in the Render Dashboard), so `_headers` is kept only for hosts that support it. The callback page also sets `noindex, nofollow` and `no-referrer` via meta tags.
 - Binary image assets in the GitHub repo are stored as top-level `assets/*.b64` text files; the local source tree keeps decoded files. Render build command: `base64 -d assets/icon.jpg.b64 > assets/icon.jpg && base64 -d assets/og-preview.webp.b64 > assets/og-preview.webp && base64 -d assets/qr-site.png.b64 > assets/qr-site.png && rm assets/*.b64`, then publish the repository root. Regenerate `assets/fonts.css` from `assets/fonts/*.woff2` if the font files change.
 
 Analytics hooks (`window.eteriaTrack` / `dataLayer`) are ready for Yandex.Metrika or Google Analytics once the owner adds a counter ID.
