@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="snap-root">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -13,10 +13,10 @@
   <link rel="icon" type="image/jpeg" href="assets/icon.jpg">
   <link rel="apple-touch-icon" href="assets/icon.jpg">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="stylesheet" href="assets/fonts.css?v=20270102">
-  <link rel="stylesheet" href="assets/site.css?v=20270102">
-  <script src="assets/topographic.js?v=20270102" defer></script>
-  <script src="assets/site.js?v=20270102" defer></script>
+  <link rel="stylesheet" href="assets/fonts.css?v=20270103">
+  <link rel="stylesheet" href="assets/site.css?v=20270103">
+  <script src="assets/topographic.js?v=20270103" defer></script>
+  <script src="assets/site.js?v=20270103" defer></script>
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ETERIA">
@@ -154,7 +154,7 @@
   }
   </script>
 </head>
-<body>
+<body class="snap-page">
   <canvas class="topo-canvas" id="topo" aria-hidden="true"></canvas>
 
   <div class="intro" aria-hidden="true">
@@ -232,9 +232,27 @@
   </header>
   <div class="nav-scrim" aria-hidden="true"></div>
 
+  <nav class="screen-nav" aria-label="Экраны страницы">
+    <span class="screen-nav-count" aria-hidden="true"><b>01</b><i>/11</i></span>
+    <ol>
+      <li><a href="#top" data-screen="top" aria-label="Экран 01: Главная"><span class="sn-index">01</span><span class="sn-mark"></span><span class="sn-name">Главная</span></a></li>
+      <li><a href="#about" data-screen="about" aria-label="Экран 02: О сервере"><span class="sn-index">02</span><span class="sn-mark"></span><span class="sn-name">О сервере</span></a></li>
+      <li><a href="#features" data-screen="features" aria-label="Экран 03: Возможности"><span class="sn-index">03</span><span class="sn-mark"></span><span class="sn-name">Возможности</span></a></li>
+      <li><a href="#start" data-screen="start" aria-label="Экран 04: Старт"><span class="sn-index">04</span><span class="sn-mark"></span><span class="sn-name">Старт</span></a></li>
+      <li><a href="#ugc" data-screen="ugc" aria-label="Экран 05: Галерея"><span class="sn-index">05</span><span class="sn-mark"></span><span class="sn-name">Галерея</span></a></li>
+      <li><a href="#referral" data-screen="referral" aria-label="Экран 06: Приведи друга"><span class="sn-index">06</span><span class="sn-mark"></span><span class="sn-name">Приведи друга</span></a></li>
+      <li><a href="#platforms" data-screen="platforms" aria-label="Экран 07: Платформы"><span class="sn-index">07</span><span class="sn-mark"></span><span class="sn-name">Платформы</span></a></li>
+      <li><a href="#news" data-screen="news" aria-label="Экран 08: Новости"><span class="sn-index">08</span><span class="sn-mark"></span><span class="sn-name">Новости</span></a></li>
+      <li><a href="#rules" data-screen="rules" aria-label="Экран 09: Правила"><span class="sn-index">09</span><span class="sn-mark"></span><span class="sn-name">Правила</span></a></li>
+      <li><a href="#faq" data-screen="faq" aria-label="Экран 10: FAQ"><span class="sn-index">10</span><span class="sn-mark"></span><span class="sn-name">FAQ</span></a></li>
+      <li><a href="#join" data-screen="join" aria-label="Экран 11: Добро пожаловать"><span class="sn-index">11</span><span class="sn-mark"></span><span class="sn-name">Добро пожаловать</span></a></li>
+    </ol>
+  </nav>
+
   <main id="main">
-    <section class="hero" id="top">
-      <div class="wrap hero-grid">
+    <section class="hero snap-section" id="top">
+      <div class="wrap snap-inner">
+        <div class="hero-grid">
         <div class="hero-copy">
           <span class="hero-eyebrow">Vanilla+ · Java и Bedrock · без вайпов</span>
           <h1 class="hero-title">
@@ -294,11 +312,12 @@
             </div>
           </div>
         </aside>
+        </div>
       </div>
     </section>
 
-    <section class="section section-flush" id="about">
-      <div class="wrap">
+    <section class="section section-flush snap-section" id="about">
+      <div class="wrap snap-inner">
         <div class="section-head reveal">
           <div class="section-tag"><span class="tag-num">01</span> О сервере</div>
           <h2>Один мир, в который возвращаются</h2>
@@ -329,13 +348,14 @@
       </div>
     </section>
 
-    <section class="section" id="features">
-      <div class="wrap">
+    <section class="section snap-section" id="features">
+      <div class="wrap snap-inner">
         <div class="section-head reveal">
           <div class="section-tag"><span class="tag-num">02</span> Возможности</div>
           <h2>Ванильная атмосфера и полезные механики</h2>
           <p>Ничего лишнего: только то, что делает выживание удобнее. Мир один — Верхний, без Незера и Энда, с безопасной зоной спавна.</p>
         </div>
+        <div class="screen-scroll" tabindex="0" role="region" aria-label="Возможности сервера">
         <div class="cards">
           <article class="feature panel reveal">
             <span class="feature-icon" aria-hidden="true"><svg class="icon"><use href="#i-home"/></svg></span>
@@ -383,16 +403,18 @@
             <p>Заявка в вайтлист, новости, гайд, привязка аккаунтов и связь с админами — в <a class="text-link" href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener">@eteria_server_bot</a>.</p>
           </article>
         </div>
+        </div>
       </div>
     </section>
 
-    <section class="section" id="start">
-      <div class="wrap">
+    <section class="section snap-section" id="start">
+      <div class="wrap snap-inner">
         <div class="section-head reveal">
           <div class="section-tag"><span class="tag-num">03</span> Старт</div>
           <h2>Как начать играть на ETERIA</h2>
           <p>Короткая заявка, тест по правилам и обязательный Telegram-чат ETERIA. После этого бот пришлёт адрес, версии и инструкцию по входу.</p>
         </div>
+        <div class="screen-scroll" tabindex="0" role="region" aria-label="Шаги подключения">
         <div class="steps">
           <article class="step panel reveal">
             <div class="step-head"><span class="step-num">1</span></div>
@@ -425,6 +447,7 @@
             <p>Java: введи на сервере <code>/tg &lt;код&gt;</code>, затем <code>/register &lt;пароль&gt; &lt;пароль&gt;</code> и <code>/login &lt;пароль&gt;</code>. Bedrock: вход автоматический.</p>
           </article>
         </div>
+        </div>
         <div class="callout panel reveal">
           <p>Адрес сервера не публикуется на сайте: он приходит только в боте после одобрения заявки и вступления в обязательный Telegram-чат ETERIA.<span class="callout-note">Если ник занят или анкета требует проверки, заявку вручную рассмотрят админы — бот сообщит, когда понадобится подождать.</span></p>
           <a class="btn" href="https://t.me/eteria_server_bot?start=site" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>Подать заявку в боте</a>
@@ -432,13 +455,14 @@
       </div>
     </section>
 
-    <section class="section" id="ugc">
-      <div class="wrap">
+    <section class="section snap-section" id="ugc">
+      <div class="wrap snap-inner">
         <div class="section-head reveal">
           <div class="section-tag"><span class="tag-num">04</span> Галерея и UGC</div>
           <h2>Клипы и скриншоты игроков</h2>
           <p>Лучшие моменты ETERIA попадают в TikTok и официальный канал. Пришли свой клип, кружок, гифку или скриншот через бота — место в галерее может занять твоя работа.</p>
         </div>
+        <div class="screen-scroll" tabindex="0" role="region" aria-label="Галерея работ игроков">
         <div class="ugc-grid">
           <article class="ugc-card panel reveal">
             <div class="ugc-frame" role="img" aria-label="Графическая обложка для клипа ETERIA">
@@ -522,21 +546,23 @@
             <p>Победа в PvP по согласию, большая база или топ недели — поделись кадром и вдохнови других игроков.</p>
           </article>
         </div>
+        <p class="ugc-note reveal">Хочешь, чтобы ролик вышел быстрее? Отметь @eteria.server в TikTok или пришли ссылку через бота.</p>
+        </div>
         <div class="callout panel reveal">
           <p>Присылать работы могут игроки в вайтлисте: кнопка «Прислать клип/скрин» в разделе «Другое» бота. Одна работа в сутки, только собственный контент, модерация админов. За одобренную работу — <strong class="grad-text">+3 алмаза</strong> после входа на сервер.</p>
           <a class="btn" href="https://t.me/eteria_server_bot?start=site_ugc" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-video"/></svg>Прислать работу в боте</a>
         </div>
-        <p class="ugc-note reveal">Хочешь, чтобы ролик вышел быстрее? Отметь @eteria.server в TikTok или пришли ссылку через бота.</p>
       </div>
     </section>
 
-    <section class="section" id="referral">
-      <div class="wrap">
+    <section class="section snap-section" id="referral">
+      <div class="wrap snap-inner">
         <div class="section-head reveal">
           <div class="section-tag"><span class="tag-num">05</span> Приведи друга</div>
           <h2>Играть веселее вместе</h2>
           <p>В боте у каждого игрока есть личная ссылка. Позови друга — когда он пройдёт заявку и получит вайтлист, ты получишь награду.</p>
         </div>
+        <div class="screen-scroll" tabindex="0" role="region" aria-label="Приглашение друзей и кроссплатформа">
         <div class="split">
           <article class="split-panel panel reveal">
             <div class="reward">
@@ -563,16 +589,18 @@
             </ul>
           </article>
         </div>
+        </div>
       </div>
     </section>
 
-    <section class="section" id="platforms" aria-labelledby="platforms-title">
-      <div class="wrap">
+    <section class="section snap-section" id="platforms" aria-labelledby="platforms-title">
+      <div class="wrap snap-inner">
         <div class="section-head reveal">
           <div class="section-tag"><span class="tag-num">06</span> Платформы</div>
           <h2 id="platforms-title">Играй с любого устройства</h2>
           <p>Java и Bedrock живут в одном мире — выбирай, где удобнее.</p>
         </div>
+        <div class="screen-scroll" tabindex="0" role="region" aria-label="Платформы Java и Bedrock">
         <div class="platform-grid">
           <article class="platform-card panel reveal">
             <span class="chip">Java Edition</span>
@@ -587,16 +615,18 @@
             <div class="platform-meta">Ник в Bedrock начинается с точки — бот добавит её сам.</div>
           </article>
         </div>
+        </div>
       </div>
     </section>
 
-    <section class="section" id="news">
-      <div class="wrap">
+    <section class="section snap-section" id="news">
+      <div class="wrap snap-inner">
         <div class="section-head reveal">
           <div class="section-tag"><span class="tag-num">07</span> Новости</div>
           <h2>Что нового на ETERIA</h2>
           <p>Коротко о свежих обновлениях. Полная лента и анонсы — в <a class="text-link" href="https://t.me/eteria_server" target="_blank" rel="noopener">Telegram-канале @eteria_server</a> и на странице <a class="text-link" href="news.html">новостей</a>.</p>
         </div>
+        <div class="screen-scroll" tabindex="0" role="region" aria-label="Последние новости сервера">
         <div class="news-grid">
           <article class="news-card panel reveal">
             <time class="news-date" datetime="2026-12-27">27 декабря 2026</time>
@@ -617,6 +647,7 @@
             <a class="news-more" href="news.html#news-2">Читать подробнее</a>
           </article>
         </div>
+        </div>
         <div class="news-actions reveal">
           <a class="btn btn-quiet" href="https://t.me/eteria_server" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-megaphone"/></svg>Канал ETERIA</a>
           <a class="btn btn-quiet" href="news.html">Все новости</a>
@@ -625,13 +656,14 @@
       </div>
     </section>
 
-    <section class="section" id="rules">
-      <div class="wrap">
+    <section class="section snap-section" id="rules">
+      <div class="wrap snap-inner">
         <div class="section-head reveal">
           <div class="section-tag"><span class="tag-num">08</span> Правила и норма игры</div>
           <h2>Честная игра для всех</h2>
           <p>На ETERIA ценят уважение и спокойствие. Прочитай правила до подачи заявки — в боте будет короткий тест.</p>
         </div>
+        <div class="screen-scroll" tabindex="0" role="region" aria-label="Правила сервера и недельная норма">
         <div class="rules-wrap">
           <div class="rules-panel panel reveal">
             <ol class="rule-list">
@@ -649,15 +681,17 @@
             <p>Не получается играть? Напиши в боте <code>/pause 7 причина</code> (от 1 до 30 дней) или нажми «На паузу» в воскресном напоминании. Отменить паузу — <code>/pause cancel</code>. Вайтлист за неактивность автоматически не удаляют: ситуацию разбирают админы вручную.</p>
           </div>
         </div>
+        </div>
       </div>
     </section>
 
-    <section class="section" id="faq">
-      <div class="wrap">
+    <section class="section snap-section" id="faq">
+      <div class="wrap snap-inner">
         <div class="section-head reveal">
           <div class="section-tag"><span class="tag-num">09</span> Частые вопросы</div>
           <h2>Что ещё стоит знать</h2>
         </div>
+        <div class="screen-scroll" tabindex="0" role="region" aria-label="Частые вопросы">
         <div class="faq-grid reveal">
           <details class="faq-item" open>
             <summary>Как попасть на сервер ETERIA?</summary>
@@ -704,11 +738,12 @@
             <div class="faq-answer"><p>После вступления в обязательный Telegram-чат ETERIA бот выдаст код по команде <code>/mc</code> или кнопкой «Привязать Minecraft». Зайди на Java, введи <code>/tg &lt;код&gt;</code>, затем перезайди на сервер — аккаунты свяжутся автоматически, и прогресс станет общим.</p></div>
           </details>
         </div>
+        </div>
       </div>
     </section>
 
-    <section class="section section-flush" id="join">
-      <div class="wrap">
+    <section class="section section-flush snap-section" id="join">
+      <div class="wrap snap-inner">
         <div class="final-cta panel reveal">
           <svg class="cta-art" viewBox="0 0 420 300" fill="none" aria-hidden="true" focusable="false">
             <defs>

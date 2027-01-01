@@ -1,7 +1,8 @@
 /* ETERIA — shared interface behaviour.
-   Mobile / tablet navigation drawer, in-page navigation spy, FAQ disclosure
-   animation, reveal-on-scroll, news table of contents, desktop gradient
-   crosshair and analytics hooks. */
+   Mobile / tablet navigation drawer, in-page navigation spy, full-screen
+   landing index (IntersectionObserver), FAQ disclosure animation,
+   reveal-on-scroll, news table of contents, desktop gradient crosshair and
+   analytics hooks. */
 (function () {
   'use strict';
 
@@ -25,6 +26,7 @@
 
   function setNav(open, returnFocus) {
     if (!toggle || !nav) return;
+    root.classList.toggle('nav-open', open);
     body.classList.toggle('nav-open', open);
     toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     toggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
@@ -90,6 +92,65 @@
       window.addEventListener('resize', updateSpy, { passive: true });
       window.addEventListener('hashchange', updateSpy);
       updateSpy();
+    }
+  }
+
+  /* ---------- Full-screen screen index (home page) ----------
+     The active screen is the section crossing the viewport centre, tracked by
+     IntersectionObserver (with a passive scroll fallback). Clicking an index
+     link only navigates; the active state always comes from real scroll. */
+  var screenNav = doc.querySelector('.screen-nav');
+  var snapScreens = doc.querySelectorAll('.snap-section');
+  if (screenNav && snapScreens.length) {
+    var screenLinks = screenNav.querySelectorAll('a[data-screen]');
+    var screenCount = screenNav.querySelector('.screen-nav-count b');
+    var currentScreen = null;
+    var setScreen = function (id) {
+      if (!id || id === currentScreen) return;
+      currentScreen = id;
+      Array.prototype.forEach.call(snapScreens, function (section) {
+        section.classList.toggle('is-current', section.id === id);
+      });
+      Array.prototype.forEach.call(screenLinks, function (link) {
+        if (link.getAttribute('data-screen') === id) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+      if (screenCount) {
+        var activeIndex = screenNav.querySelector('a[data-screen="' + id + '"] .sn-index');
+        if (activeIndex) screenCount.textContent = activeIndex.textContent;
+      }
+    };
+    var lastScreenId = snapScreens[snapScreens.length - 1].id;
+    var footer = doc.querySelector('.site-footer');
+    if ('IntersectionObserver' in window) {
+      var screenIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          if (entry.target === footer) setScreen(lastScreenId);
+          else if (entry.target.id) setScreen(entry.target.id);
+        });
+      }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+      Array.prototype.forEach.call(snapScreens, function (section) { screenIO.observe(section); });
+      /* While the footer crosses the centre line the index keeps the last screen lit. */
+      if (footer) screenIO.observe(footer);
+    } else {
+      var screenTick = false;
+      var updateScreen = function () {
+        screenTick = false;
+        var mid = window.innerHeight / 2;
+        var found = null;
+        Array.prototype.forEach.call(snapScreens, function (section) {
+          var rect = section.getBoundingClientRect();
+          if (rect.top <= mid && rect.bottom > mid) found = section.id;
+        });
+        if (!found && footer && footer.getBoundingClientRect().top <= mid) found = lastScreenId;
+        if (found) setScreen(found);
+      };
+      window.addEventListener('scroll', function () {
+        if (!screenTick) { screenTick = true; window.requestAnimationFrame(updateScreen); }
+      }, { passive: true });
+      window.addEventListener('resize', updateScreen, { passive: true });
+      updateScreen();
     }
   }
 
