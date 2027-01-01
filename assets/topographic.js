@@ -1,11 +1,14 @@
 /* ETERIA — animated topographic contour backdrop.
-   Canvas 2D, zero dependencies, no shadows or filters. The elevation field is a
-   handful of drifting soft peaks plus low-frequency swells; marching squares
-   turns it into clean contour lines. On fine-pointer devices the single contour
-   line nearest to the mouse pointer is traced end to end and redrawn with the
-   logo gradient and a thicker stroke; neighbouring lines stay untouched, and the
-   effect is disabled for touch pointers. 30 fps, DPR capped, pauses in hidden
-   tabs, falls back to a static frame for reduced motion or low-power / data-saver. */
+   Canvas 2D, zero dependencies, no shadows or filters. A handful of broad
+   drifting soft peaks plus low-frequency swells form the elevation field;
+   marching squares (with a saddle tie-breaker) turns it into large, calm
+   contour lines. On fine-pointer (mouse) devices the single contour line
+   nearest to the pointer is traced end to end and redrawn with the logo
+   gradient and a thicker stroke; neighbouring lines stay untouched, and the
+   highlight is disabled for touch pointers. The logical field is anchored to
+   the top-left and padded to the full screen height so mobile browser-bar
+   height changes never shift the lines. 30 fps, DPR capped, pauses in hidden
+   tabs, falls back to a static frame for reduced motion or low power / save-data. */
 (function () {
   'use strict';
 
@@ -24,14 +27,14 @@
   var DPR_CAP = 1.5;
   var FPS = 30;
   var peaks = [
-    { x: 0.16, y: 0.22, sx: 0.24, sy: 0.30, a: 0.96, dx: 0.04, dy: 0.04, sp: 0.22, ph: 0.4 },
-    { x: 0.78, y: 0.28, sx: 0.22, sy: 0.26, a: 1.04, dx: 0.05, dy: 0.04, sp: 0.16, ph: 1.9 },
-    { x: 0.50, y: 0.72, sx: 0.28, sy: 0.26, a: 1.02, dx: 0.05, dy: 0.03, sp: 0.20, ph: 3.2 },
-    { x: 0.92, y: 0.86, sx: 0.20, sy: 0.22, a: 0.82, dx: 0.03, dy: 0.04, sp: 0.26, ph: 4.5 },
-    { x: 0.04, y: 0.84, sx: 0.22, sy: 0.24, a: 0.84, dx: 0.04, dy: 0.03, sp: 0.24, ph: 5.3 }
+    { x: 0.16, y: 0.22, sx: 0.30, sy: 0.36, a: 0.96, dx: 0.04, dy: 0.04, sp: 0.22, ph: 0.4 },
+    { x: 0.78, y: 0.28, sx: 0.28, sy: 0.32, a: 1.04, dx: 0.05, dy: 0.04, sp: 0.16, ph: 1.9 },
+    { x: 0.50, y: 0.72, sx: 0.34, sy: 0.32, a: 1.02, dx: 0.05, dy: 0.03, sp: 0.20, ph: 3.2 },
+    { x: 0.92, y: 0.86, sx: 0.26, sy: 0.28, a: 0.82, dx: 0.03, dy: 0.04, sp: 0.26, ph: 4.5 },
+    { x: 0.04, y: 0.84, sx: 0.28, sy: 0.30, a: 0.84, dx: 0.04, dy: 0.03, sp: 0.24, ph: 5.3 }
   ];
   var levels = [];
-  for (var lv = 0.26; lv <= 1.67; lv += 0.12) levels.push(Math.round(lv * 100) / 100);
+  for (var lv = 0.54; lv <= 1.75; lv += 0.2) levels.push(Math.round(lv * 100) / 100);
 
   var stops = [
     { t: 0, c: [255, 92, 147] },   /* pink   */
@@ -39,7 +42,10 @@
     { t: 1, c: [142, 197, 255] }   /* blue   */
   ];
 
-  var width = 0, height = 0, cell = 34, cols = 0, rows = 0;
+  /* viewW/R = current canvas box; fieldW/H = stable logical field anchored
+     to the top-left, rows may extend past fieldH to cover viewport growth. */
+  var viewW = 0, viewH = 0, fieldW = 0, fieldH = 0;
+  var cell = 24, cols = 0, rows = 0;
   var values = new Float32Array(0);
   var rafId = 0, running = false, lastDraw = 0, startTime = 0, lastPhase = 0;
   var pointer = { active: false, x: 0, y: 0 };
@@ -80,30 +86,51 @@
     }
   }
 
-  function resize() {
-    width = Math.max(320, window.innerWidth || doc.documentElement.clientWidth || 320);
-    height = Math.max(320, window.innerHeight || doc.documentElement.clientHeight || 320);
-    var dpr = Math.min(window.devicePixelRatio || 1, DPR_CAP);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    canvas.style.width = width + 'px';
-    canvas.style.height = height + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  function configureField(force) {
+    var screenH = (window.screen && window.screen.height) ? window.screen.height : 0;
+    var designH = Math.max(viewH, screenH, 480);
+    var widthChanged = viewW !== fieldW;
+    var heightJump = Math.abs(designH - fieldH) > 160;
+    if (force || !values.length || widthChanged || heightJump) {
+      fieldW = viewW;
+      fieldH = designH;
+      cell = fieldW < 640 ? 22 : 24;
+      cols = Math.ceil(fieldW / cell) + 2;
+      rows = Math.ceil(Math.max(fieldH, viewH) / cell) + 2;
+      values = new Float32Array(cols * rows);
+      return;
+    }
+    /* Same width and roughly the same viewport height (e.g. mobile URL bar):
+       keep the logical field intact and only extend the grid if the viewport
+       grew beyond the already allocated rows. */
+    var needRows = Math.ceil(Math.max(fieldH, viewH) / cell) + 2;
+    if (needRows > rows) {
+      rows = needRows;
+      values = new Float32Array(cols * rows);
+    }
+  }
 
-    cell = width < 640 ? 30 : 34;
-    cols = Math.ceil(width / cell) + 2;
-    rows = Math.ceil(height / cell) + 2;
-    values = new Float32Array(cols * rows);
+  function resize(force) {
+    var de = doc.documentElement;
+    viewW = Math.max(1, canvas.clientWidth || de.clientWidth || window.innerWidth || 1);
+    viewH = Math.max(1, canvas.clientHeight || window.innerHeight || de.clientHeight || 1);
+    var dpr = Math.min(window.devicePixelRatio || 1, DPR_CAP);
+    var bw = Math.max(1, Math.round(viewW * dpr));
+    var bh = Math.max(1, Math.round(viewH * dpr));
+    if (canvas.width !== bw) canvas.width = bw;
+    if (canvas.height !== bh) canvas.height = bh;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    configureField(!!force);
   }
 
   function buildField(phase) {
-    var unit = Math.min(width, height);
+    var unit = Math.sqrt(fieldW * fieldH);
     var n = peaks.length;
     var px = new Array(n), py = new Array(n), invSx = new Array(n), invSy = new Array(n);
     for (var k = 0; k < n; k++) {
       var p = peaks[k];
-      px[k] = (p.x + p.dx * Math.sin(phase * p.sp + p.ph)) * width;
-      py[k] = (p.y + p.dy * Math.cos(phase * p.sp * 1.3 + p.ph)) * height;
+      px[k] = (p.x + p.dx * Math.sin(phase * p.sp + p.ph)) * fieldW;
+      py[k] = (p.y + p.dy * Math.cos(phase * p.sp * 1.3 + p.ph)) * fieldH;
       invSx[k] = 1 / (p.sx * unit);
       invSy[k] = 1 / (p.sy * unit);
     }
@@ -113,7 +140,7 @@
       var y = r * cell;
       for (var c = 0; c < cols; c++, i++) {
         var x = c * cell;
-        var v = 0.44 +
+        var v = -0.16 +
           0.15 * Math.sin(x * 0.0046 + phase * 0.085) +
           0.12 * Math.cos(y * 0.0058 - phase * 0.065) +
           0.08 * Math.sin((x + y) * 0.0031 + phase * 0.045);
@@ -121,7 +148,7 @@
           var dx = (x - px[j]) * invSx[j];
           var dy = (y - py[j]) * invSy[j];
           var q = dx * dx + dy * dy;
-          if (q < 9) v += peaks[j].a * Math.exp(-0.5 * q);
+          if (q < 12) v += peaks[j].a * Math.exp(-0.5 * q);
         }
         values[i] = v;
       }
@@ -168,22 +195,10 @@
         var x0 = c * cell, x1 = x0 + cell;
         var tx = 0, ty = y0, rx = x1, ry = 0, bx = 0, by = y1, lx = x0, ly = 0;
 
-        if ((idx === 1) || (idx === 4) || (idx === 5) || (idx === 6) || (idx === 7) ||
-            (idx === 8) || (idx === 9) || (idx === 10) || (idx === 11) || (idx === 14)) {
-          tx = x0 + cell * (level - v0) / (v1 - v0);
-        }
-        if ((idx === 2) || (idx === 3) || (idx === 4) || (idx === 5) || (idx === 6) ||
-            (idx === 10) || (idx === 11) || (idx === 12) || (idx === 13)) {
-          ry = y0 + cell * (level - v1) / (v2 - v1);
-        }
-        if ((idx === 1) || (idx === 2) || (idx === 3) || (idx === 5) || (idx === 6) ||
-            (idx === 9) || (idx === 10) || (idx === 11) || (idx === 12) || (idx === 13)) {
-          bx = x0 + cell * (level - v3) / (v2 - v3);
-        }
-        if ((idx === 1) || (idx === 3) || (idx === 5) || (idx === 7) || (idx === 8) ||
-            (idx === 9) || (idx === 10) || (idx === 12) || (idx === 14)) {
-          ly = y0 + cell * (level - v0) / (v3 - v0);
-        }
+        if (((idx & 8) !== 0) !== ((idx & 4) !== 0)) tx = x0 + cell * (level - v0) / (v1 - v0);
+        if (((idx & 4) !== 0) !== ((idx & 2) !== 0)) ry = y0 + cell * (level - v1) / (v2 - v1);
+        if (((idx & 1) !== 0) !== ((idx & 2) !== 0)) bx = x0 + cell * (level - v3) / (v2 - v3);
+        if (((idx & 8) !== 0) !== ((idx & 1) !== 0)) ly = y0 + cell * (level - v0) / (v3 - v0);
 
         var tId = r * cw + c;
         var bId = (r + 1) * cw + c;
@@ -204,11 +219,23 @@
           case 7: case 8:
             add(tId, tx, ty, lId, lx, ly); break;
           case 5:
-            add(tId, tx, ty, lId, lx, ly);
-            add(bId, bx, by, rId, rx, ry); break;
+            if ((v0 + v1 + v2 + v3) > 4 * level) {
+              add(tId, tx, ty, lId, lx, ly);
+              add(bId, bx, by, rId, rx, ry);
+            } else {
+              add(tId, tx, ty, rId, rx, ry);
+              add(lId, lx, ly, bId, bx, by);
+            }
+            break;
           case 10:
-            add(tId, tx, ty, rId, rx, ry);
-            add(lId, lx, ly, bId, bx, by); break;
+            if ((v0 + v1 + v2 + v3) > 4 * level) {
+              add(tId, tx, ty, rId, rx, ry);
+              add(lId, lx, ly, bId, bx, by);
+            } else {
+              add(tId, tx, ty, lId, lx, ly);
+              add(bId, bx, by, rId, rx, ry);
+            }
+            break;
         }
       }
     }
@@ -287,7 +314,7 @@
 
   function render(phase, appear) {
     if (!values.length) return;
-    ctx.clearRect(0, 0, width, height);
+    ctx.clearRect(0, 0, viewW, viewH);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
@@ -318,63 +345,73 @@
           var x0 = c * cell, x1 = x0 + cell;
           var tx = 0, ty = y0, rx = x1, ry = 0, bx = 0, by = y1, lx = x0, ly = 0;
 
-          /* Edge crossings, computed only when the case needs them. */
-          if ((idx === 1) || (idx === 4) || (idx === 5) || (idx === 6) || (idx === 7) ||
-              (idx === 8) || (idx === 9) || (idx === 10) || (idx === 11) || (idx === 14)) {
-            tx = x0 + cell * (level - v0) / (v1 - v0);
-          }
-          if ((idx === 2) || (idx === 3) || (idx === 4) || (idx === 5) || (idx === 6) ||
-              (idx === 10) || (idx === 11) || (idx === 12) || (idx === 13)) {
-            ry = y0 + cell * (level - v1) / (v2 - v1);
-          }
-          if ((idx === 1) || (idx === 2) || (idx === 3) || (idx === 5) || (idx === 6) ||
-              (idx === 9) || (idx === 10) || (idx === 11) || (idx === 12) || (idx === 13)) {
-            bx = x0 + cell * (level - v3) / (v2 - v3);
-          }
-          if ((idx === 1) || (idx === 3) || (idx === 5) || (idx === 7) || (idx === 8) ||
-              (idx === 9) || (idx === 10) || (idx === 12) || (idx === 14)) {
-            ly = y0 + cell * (level - v0) / (v3 - v0);
-          }
+          if (((idx & 8) !== 0) !== ((idx & 4) !== 0)) tx = x0 + cell * (level - v0) / (v1 - v0);
+          if (((idx & 4) !== 0) !== ((idx & 2) !== 0)) ry = y0 + cell * (level - v1) / (v2 - v1);
+          if (((idx & 1) !== 0) !== ((idx & 2) !== 0)) bx = x0 + cell * (level - v3) / (v2 - v3);
+          if (((idx & 8) !== 0) !== ((idx & 1) !== 0)) ly = y0 + cell * (level - v0) / (v3 - v0);
+
+          var tId = r * cw + c;
+          var bId = (r + 1) * cw + c;
+          var lId = hTotal + r * cols + c;
+          var rId = lId + 1;
 
           switch (idx) {
             case 1: case 14:
               ctx.moveTo(lx, ly); ctx.lineTo(bx, by);
-              if (tracking) consider(lx, ly, bx, by, hTotal + r * cols + c, (r + 1) * cw + c, li);
+              if (tracking) consider(lx, ly, bx, by, lId, bId, li);
               break;
             case 2: case 13:
               ctx.moveTo(bx, by); ctx.lineTo(rx, ry);
-              if (tracking) consider(bx, by, rx, ry, (r + 1) * cw + c, hTotal + r * cols + c + 1, li);
+              if (tracking) consider(bx, by, rx, ry, bId, rId, li);
               break;
             case 3: case 12:
               ctx.moveTo(lx, ly); ctx.lineTo(rx, ry);
-              if (tracking) consider(lx, ly, rx, ry, hTotal + r * cols + c, hTotal + r * cols + c + 1, li);
+              if (tracking) consider(lx, ly, rx, ry, lId, rId, li);
               break;
             case 4: case 11:
               ctx.moveTo(tx, ty); ctx.lineTo(rx, ry);
-              if (tracking) consider(tx, ty, rx, ry, r * cw + c, hTotal + r * cols + c + 1, li);
+              if (tracking) consider(tx, ty, rx, ry, tId, rId, li);
               break;
             case 6: case 9:
               ctx.moveTo(tx, ty); ctx.lineTo(bx, by);
-              if (tracking) consider(tx, ty, bx, by, r * cw + c, (r + 1) * cw + c, li);
+              if (tracking) consider(tx, ty, bx, by, tId, bId, li);
               break;
             case 7: case 8:
               ctx.moveTo(tx, ty); ctx.lineTo(lx, ly);
-              if (tracking) consider(tx, ty, lx, ly, r * cw + c, hTotal + r * cols + c, li);
+              if (tracking) consider(tx, ty, lx, ly, tId, lId, li);
               break;
             case 5:
-              ctx.moveTo(tx, ty); ctx.lineTo(lx, ly);
-              ctx.moveTo(bx, by); ctx.lineTo(rx, ry);
-              if (tracking) {
-                consider(tx, ty, lx, ly, r * cw + c, hTotal + r * cols + c, li);
-                consider(bx, by, rx, ry, (r + 1) * cw + c, hTotal + r * cols + c + 1, li);
+              if ((v0 + v1 + v2 + v3) > 4 * level) {
+                ctx.moveTo(tx, ty); ctx.lineTo(lx, ly);
+                ctx.moveTo(bx, by); ctx.lineTo(rx, ry);
+                if (tracking) {
+                  consider(tx, ty, lx, ly, tId, lId, li);
+                  consider(bx, by, rx, ry, bId, rId, li);
+                }
+              } else {
+                ctx.moveTo(tx, ty); ctx.lineTo(rx, ry);
+                ctx.moveTo(lx, ly); ctx.lineTo(bx, by);
+                if (tracking) {
+                  consider(tx, ty, rx, ry, tId, rId, li);
+                  consider(lx, ly, bx, by, lId, bId, li);
+                }
               }
               break;
             case 10:
-              ctx.moveTo(tx, ty); ctx.lineTo(rx, ry);
-              ctx.moveTo(lx, ly); ctx.lineTo(bx, by);
-              if (tracking) {
-                consider(tx, ty, rx, ry, r * cw + c, hTotal + r * cols + c + 1, li);
-                consider(lx, ly, bx, by, hTotal + r * cols + c, (r + 1) * cw + c, li);
+              if ((v0 + v1 + v2 + v3) > 4 * level) {
+                ctx.moveTo(tx, ty); ctx.lineTo(rx, ry);
+                ctx.moveTo(lx, ly); ctx.lineTo(bx, by);
+                if (tracking) {
+                  consider(tx, ty, rx, ry, tId, rId, li);
+                  consider(lx, ly, bx, by, lId, bId, li);
+                }
+              } else {
+                ctx.moveTo(tx, ty); ctx.lineTo(lx, ly);
+                ctx.moveTo(bx, by); ctx.lineTo(rx, ry);
+                if (tracking) {
+                  consider(tx, ty, lx, ly, tId, lId, li);
+                  consider(bx, by, rx, ry, bId, rId, li);
+                }
               }
               break;
           }
@@ -468,7 +505,7 @@
   }
 
   function onResize() {
-    resize();
+    resize(false);
     if (reduce || lowPower) staticFrame();
     else if (!running) draw(nowMs(), lastPhase, true);
   }
@@ -476,7 +513,7 @@
   var resizeTimer = 0;
   window.addEventListener('resize', function () {
     window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(onResize, 120);
+    resizeTimer = window.setTimeout(onResize, 100);
   }, { passive: true });
 
   doc.addEventListener('visibilitychange', function () {
@@ -498,7 +535,7 @@
     else if (motionQuery.addListener) motionQuery.addListener(onMotionChange);
   }
 
-  resize();
+  resize(true);
   if (reduce || lowPower || !window.requestAnimationFrame) {
     staticFrame();
   } else {

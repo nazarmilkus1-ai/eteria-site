@@ -1,7 +1,7 @@
 /* ETERIA — shared interface behaviour.
-   Mobile / tablet navigation drawer, scroll progress, reveal-on-scroll,
-   news table of contents, desktop gradient crosshair, glass fallback and
-   analytics hooks. */
+   Mobile / tablet navigation drawer, in-page navigation spy, FAQ disclosure
+   animation, reveal-on-scroll, news table of contents, desktop gradient
+   crosshair and analytics hooks. */
 (function () {
   'use strict';
 
@@ -10,16 +10,9 @@
   var body = doc.body;
   var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var reduce = !!(motionQuery && motionQuery.matches);
-  var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-  var lowPower = !!(conn && conn.saveData) || (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory < 2);
 
-  /* Glass fallback: the header is the only blurred surface on the site. */
-  if (reduce || lowPower) root.classList.add('no-glass');
   if (motionQuery) {
-    var onMotionPreference = function () {
-      reduce = motionQuery.matches;
-      root.classList.toggle('no-glass', reduce || lowPower);
-    };
+    var onMotionPreference = function () { reduce = motionQuery.matches; };
     if (motionQuery.addEventListener) motionQuery.addEventListener('change', onMotionPreference);
     else if (motionQuery.addListener) motionQuery.addListener(onMotionPreference);
   }
@@ -68,24 +61,105 @@
     }
   }
 
-  /* ---------- Scroll progress (header hairline + desktop rail) ---------- */
-  var progressBar = doc.querySelector('.scroll-progress');
-  var railFill = doc.querySelector('.scroll-rail-fill');
-  if (progressBar || railFill) {
-    var progressTick = false;
-    var updateProgress = function () {
-      progressTick = false;
-      var max = root.scrollHeight - window.innerHeight;
-      var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      if (progressBar) progressBar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
-      if (railFill) railFill.style.transform = 'scaleY(' + p.toFixed(4) + ')';
-    };
-    window.addEventListener('scroll', function () {
-      if (!progressTick) { progressTick = true; window.requestAnimationFrame(updateProgress); }
-    }, { passive: true });
-    window.addEventListener('resize', updateProgress, { passive: true });
-    updateProgress();
+  /* ---------- In-page navigation spy (home page) ----------
+     A menu dash only marks the section the reader is actually inside.
+     Cross-page links keep their server-rendered aria-current="page". */
+  var spyLinks = doc.querySelectorAll('.nav > a[href^="#"]');
+  if (spyLinks.length) {
+    var spyEntries = [];
+    Array.prototype.forEach.call(spyLinks, function (link) {
+      var id = (link.getAttribute('href') || '').slice(1);
+      var el = id ? doc.getElementById(id) : null;
+      if (el) spyEntries.push({ link: link, el: el });
+    });
+    if (spyEntries.length) {
+      var spyTick = false;
+      var updateSpy = function () {
+        spyTick = false;
+        var header = doc.querySelector('.site-header');
+        var probe = (header ? header.getBoundingClientRect().height : 0) + 24;
+        spyEntries.forEach(function (entry) {
+          var rect = entry.el.getBoundingClientRect();
+          if (rect.top <= probe && rect.bottom > probe) entry.link.setAttribute('aria-current', 'location');
+          else entry.link.removeAttribute('aria-current');
+        });
+      };
+      window.addEventListener('scroll', function () {
+        if (!spyTick) { spyTick = true; window.requestAnimationFrame(updateSpy); }
+      }, { passive: true });
+      window.addEventListener('resize', updateSpy, { passive: true });
+      window.addEventListener('hashchange', updateSpy);
+      updateSpy();
+    }
   }
+
+  /* ---------- FAQ disclosure animation ----------
+     Native <details> stays the source of truth; height/opacity is animated
+     only when motion is allowed, otherwise toggling stays instant. */
+  var faqItems = doc.querySelectorAll('.faq-item');
+  Array.prototype.forEach.call(faqItems, function (item) {
+    var summary = item.querySelector('summary');
+    var answer = item.querySelector('.faq-answer');
+    if (!summary || !answer) return;
+    var anim = null;
+    var closing = false;
+
+    function commit() {
+      if (!anim) return;
+      var finished = anim;
+      anim = null;
+      finished.onfinish = null;
+      finished.cancel();
+      if (closing) { item.removeAttribute('open'); closing = false; }
+      item.removeAttribute('data-faq-state');
+      answer.style.height = '';
+    }
+
+    summary.addEventListener('click', function (event) {
+      if (reduce || typeof answer.animate !== 'function') return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (anim) commit();
+
+      if (item.hasAttribute('open')) {
+        var from = answer.getBoundingClientRect().height;
+        closing = true;
+        item.setAttribute('data-faq-state', 'closing');
+        answer.style.height = from + 'px';
+        var closeAnim = answer.animate(
+          [{ height: from + 'px', opacity: 1 }, { height: '0px', opacity: 0 }],
+          { duration: 200, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }
+        );
+        anim = closeAnim;
+        closeAnim.onfinish = function () {
+          if (anim !== closeAnim) return;
+          anim = null;
+          closing = false;
+          item.removeAttribute('open');
+          item.removeAttribute('data-faq-state');
+          closeAnim.cancel();
+          answer.style.height = '';
+        };
+      } else {
+        item.setAttribute('open', '');
+        closing = false;
+        var target = answer.scrollHeight;
+        item.setAttribute('data-faq-state', 'opening');
+        answer.style.height = target + 'px';
+        var openAnim = answer.animate(
+          [{ height: '0px', opacity: 0 }, { height: target + 'px', opacity: 1 }],
+          { duration: 240, easing: 'cubic-bezier(0.22, 0.8, 0.28, 1)' }
+        );
+        anim = openAnim;
+        openAnim.onfinish = function () {
+          if (anim !== openAnim) return;
+          anim = null;
+          item.removeAttribute('data-faq-state');
+          answer.style.height = '';
+        };
+      }
+    });
+  });
 
   /* ---------- Reveal on scroll (content stays visible without JS) ---------- */
   var revealItems = doc.querySelectorAll('.reveal');
